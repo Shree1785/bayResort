@@ -71,11 +71,22 @@ const Contact = () => {
             return;
         }
 
-        if (!/^[0-9+\-()\s]{7,20}$/.test(cleanedData.phone)) {
+        // Improved phone number validation
+        const phoneDigits = cleanedData.phone.replace(/\D/g, "");
+
+        const validPhoneFormat =
+            /^\+?[0-9()\-\s]+$/.test(cleanedData.phone);
+
+        if (
+            !validPhoneFormat ||
+            phoneDigits.length < 10 ||
+            phoneDigits.length > 15
+        ) {
             Swal.fire({
                 icon: "warning",
                 title: "Invalid Phone Number",
-                text: "Please enter a valid phone number.",
+                text: "Please enter a valid phone number containing 10 to 15 digits.",
+                confirmButtonText: "OK",
                 confirmButtonColor: "#d4af37"
             });
             return;
@@ -143,7 +154,9 @@ const Contact = () => {
             >
                 <span>GET IN TOUCH</span>
                 <div className="contact-divider"></div>
+
                 <h2>Plan Your Perfect Escape</h2>
+
                 <p>
                     Whether you're planning a romantic getaway,
                     family vacation, or corporate retreat,
@@ -159,26 +172,64 @@ const Contact = () => {
                 >
                     <h3>Contact Information</h3>
 
-                    <div className="info-box" data-aos="fade-right" data-aos-delay="300">
+                    <div
+                        className="info-box"
+                        data-aos="fade-right"
+                        data-aos-delay="300"
+                    >
                         <FaPhoneAlt className="icon" />
+
                         <div>
                             <h4>Phone</h4>
-                            <p>+91 98765 43210</p>
+
+                            <p>
+                                <a
+                                    href="tel:+919876543210"
+                                    style={{
+                                        color: "inherit",
+                                        textDecoration: "none"
+                                    }}
+                                >
+                                    +91 98765 43210
+                                </a>
+                            </p>
                         </div>
                     </div>
 
-                    <div className="info-box" data-aos="fade-right" data-aos-delay="400">
+                    <div
+                        className="info-box"
+                        data-aos="fade-right"
+                        data-aos-delay="400"
+                    >
                         <FaEnvelope className="icon" />
+
                         <div>
                             <h4>Email</h4>
-                            <p>info@azurebayresort.com</p>
+
+                            <p>
+                                <a
+                                    href="mailto:info@azurebayresort.com"
+                                    style={{
+                                        color: "inherit",
+                                        textDecoration: "none"
+                                    }}
+                                >
+                                    info@azurebayresort.com
+                                </a>
+                            </p>
                         </div>
                     </div>
 
-                    <div className="info-box" data-aos="fade-right" data-aos-delay="500">
+                    <div
+                        className="info-box"
+                        data-aos="fade-right"
+                        data-aos-delay="500"
+                    >
                         <FaMapMarkerAlt className="icon" />
+
                         <div>
                             <h4>Address</h4>
+
                             <p>
                                 Azure Bay Beach Road
                                 <br />
@@ -187,8 +238,13 @@ const Contact = () => {
                         </div>
                     </div>
 
-                    <div className="info-box" data-aos="fade-right" data-aos-delay="600">
+                    <div
+                        className="info-box"
+                        data-aos="fade-right"
+                        data-aos-delay="600"
+                    >
                         <FaClock className="icon" />
+
                         <div>
                             <h4>Reception</h4>
                             <p>Open 24 Hours</p>
@@ -231,7 +287,7 @@ const Contact = () => {
                         onChange={handleChange}
                         placeholder="Phone Number"
                         autoComplete="tel"
-                        maxLength={20}
+                        maxLength={25}
                         required
                     />
 
@@ -267,4 +323,4 @@ const Contact = () => {
     );
 };
 
-export default Contact
+export default Contact;
