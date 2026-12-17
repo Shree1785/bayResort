@@ -1,0 +1,105 @@
+/* ===================================
+   Dashboard Cards
+=================================== */
+
+.dashboard-cards,
+.cards-container{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:25px;
+    margin-top:35px;
+}
+
+/* ===================================
+   Card
+=================================== */
+
+.card{
+    background:#ffffff;
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 12px 30px rgba(0,0,0,.08);
+    transition:.35s;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+}
+
+.card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    width:6px;
+    height:100%;
+    background:#D4AF37;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 20px 40px rgba(0,0,0,.15);
+}
+
+/* ===================================
+   Icon
+=================================== */
+
+.card-icon{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#FFF8E5;
+    color:#D4AF37;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    margin-bottom:20px;
+}
+
+/* ===================================
+   Heading
+=================================== */
+
+.card h1{
+    font-size:42px;
+    color:#081C3A;
+    margin-bottom:8px;
+    font-weight:700;
+}
+
+.card p{
+    color:#777;
+    font-size:17px;
+    font-weight:500;
+}
+
+/* ===================================
+   Responsive
+=================================== */
+
+@media(max-width:1200px){
+
+.dashboard-cards,
+.cards-container{
+    grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media(max-width:768px){
+
+.dashboard-cards,
+.cards-container{
+    grid-template-columns:1fr;
+}
+
+.card{
+    padding:24px;
+}
+
+.card h1{
+    font-size:34px;
+}
+
+}

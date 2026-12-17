@@ -1,0 +1,137 @@
+/* ==========================
+        LOADER
+========================== */
+
+.loader{
+
+    position:fixed;
+
+    inset:0;
+
+    background:#081C3A;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    z-index:999999;
+
+    animation:fadeOut .8s ease forwards;
+
+    animation-delay:2.5s;
+
+}
+
+.loader-content{
+
+    text-align:center;
+
+}
+
+.loader-small{
+
+    display:block;
+
+    color:#D4AF37;
+
+    letter-spacing:8px;
+
+    font-size:18px;
+
+    margin-bottom:10px;
+
+}
+
+.loader h1{
+
+    color:#fff;
+
+    font-family:"Playfair Display",serif;
+
+    font-size:62px;
+
+    margin-bottom:18px;
+
+}
+
+.loader p{
+
+    color:#D4AF37;
+
+    letter-spacing:6px;
+
+    margin-bottom:45px;
+
+}
+
+.loading-bar{
+
+    width:260px;
+
+    height:5px;
+
+    background:rgba(255,255,255,.15);
+
+    border-radius:10px;
+
+    overflow:hidden;
+
+}
+
+.loading-fill{
+
+    height:100%;
+
+    width:0;
+
+    background:#D4AF37;
+
+    animation:loading 2.3s linear forwards;
+
+}
+
+@keyframes loading{
+
+    from{
+
+        width:0;
+
+    }
+
+    to{
+
+        width:100%;
+
+    }
+
+}
+
+@keyframes fadeOut{
+
+    to{
+
+        opacity:0;
+
+        visibility:hidden;
+
+    }
+
+}
+
+@media(max-width:768px){
+
+.loader h1{
+
+    font-size:42px;
+
+}
+
+.loading-bar{
+
+    width:220px;
+
+}
+
+}

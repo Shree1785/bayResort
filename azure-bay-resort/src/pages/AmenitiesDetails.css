@@ -1,0 +1,466 @@
+/* =========================================
+   AMENITIES DETAILS PAGE
+========================================= */
+
+.amenities-details-hero {
+  position: relative;
+  width: 100%;
+  height: 620px;
+  overflow: hidden;
+}
+
+.amenities-hero-image {
+  position: absolute;
+  inset: 0;
+}
+
+.amenities-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.amenities-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      rgba(8, 25, 52, 0.42),
+      rgba(8, 25, 52, 0.78)
+    );
+}
+
+.amenities-hero-content {
+  max-width: 850px;
+  color: #fff;
+}
+
+.amenities-hero-content span {
+  display: inline-block;
+  color: #d4af37;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  margin-bottom: 20px;
+}
+
+.amenities-hero-content h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 64px;
+  line-height: 1.1;
+  font-weight: 500;
+}
+
+.amenities-hero-content p {
+  max-width: 650px;
+  margin: 25px auto 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+
+/* =========================================
+   COMMON LABEL
+========================================= */
+
+.amenities-section-label {
+  display: inline-block;
+  color: #d4af37;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin-bottom: 16px;
+}
+
+
+/* =========================================
+   INTRODUCTION
+========================================= */
+
+.amenities-introduction {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 105px 40px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 90px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.amenities-intro-content h2 {
+  margin: 0 0 25px;
+  color: #0f2347;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 47px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.amenities-intro-content p {
+  margin: 0 0 18px;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.amenities-intro-highlight {
+  border-left: 1px solid #ddd;
+}
+
+.amenities-intro-highlight div {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 23px 25px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.amenities-intro-highlight div:first-child {
+  border-top: 1px solid #e8e8e8;
+}
+
+.amenities-intro-highlight strong {
+  color: #d4af37;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.amenities-intro-highlight span {
+  color: #0f2347;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   AMENITY EXPERIENCE
+========================================= */
+
+.amenity-experience {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 620px;
+  background: #f8f7f3;
+}
+
+.amenity-experience-image {
+  overflow: hidden;
+}
+
+.amenity-experience-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 620px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.amenity-experience-image:hover img {
+  transform: scale(1.04);
+}
+
+.amenity-experience-content {
+  padding: 90px 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.amenity-experience-content h2 {
+  margin: 0 0 25px;
+  color: #0f2347;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 46px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.amenity-experience-content p {
+  max-width: 560px;
+  margin: 0 0 18px;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+
+/* =========================================
+   REVERSE SECTIONS
+========================================= */
+
+.amenity-reverse .amenity-experience-image {
+  order: 2;
+}
+
+.amenity-reverse .amenity-experience-content {
+  order: 1;
+}
+
+
+/* =========================================
+   FEATURE LIST
+========================================= */
+
+.amenity-feature-list {
+  margin-top: 18px;
+}
+
+.amenity-feature-list div {
+  padding: 11px 0;
+  color: #0f2347;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.amenity-feature-list span {
+  color: #d4af37;
+  margin-right: 12px;
+  font-weight: 700;
+}
+
+
+/* =========================================
+   FINAL CTA
+========================================= */
+
+.amenities-final-cta {
+  padding: 110px 30px;
+  text-align: center;
+  background: #0f2347;
+  color: #fff;
+}
+
+.amenities-final-cta > span {
+  color: #d4af37;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+.amenities-final-cta h2 {
+  margin: 18px 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 52px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.amenities-final-cta p {
+  max-width: 620px;
+  margin: 0 auto 30px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.amenities-cta-button {
+  display: inline-block;
+  padding: 14px 30px;
+  background: #d4af37;
+  color: #0f2347;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: 0.3s ease;
+}
+
+.amenities-cta-button:hover {
+  background: #e5c44f;
+  transform: translateY(-2px);
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 992px) {
+
+  .amenities-details-hero {
+    height: 520px;
+  }
+
+  .amenities-hero-content h1 {
+    font-size: 50px;
+  }
+
+  .amenities-introduction {
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+
+  .amenity-experience {
+    grid-template-columns: 1fr;
+  }
+
+  .amenity-experience-image img {
+    min-height: 450px;
+  }
+
+  .amenity-reverse .amenity-experience-image,
+  .amenity-reverse .amenity-experience-content {
+    order: initial;
+  }
+
+}
+
+
+@media (max-width: 768px) {
+
+  .amenities-details-hero {
+    height: 480px;
+  }
+
+  .amenities-hero-overlay {
+    padding: 25px;
+  }
+
+  .amenities-hero-content h1 {
+    font-size: 40px;
+  }
+
+  .amenities-hero-content p {
+    font-size: 14px;
+  }
+
+  .amenities-introduction {
+    padding: 75px 25px;
+  }
+
+  .amenities-intro-content h2,
+  .amenity-experience-content h2 {
+    font-size: 36px;
+  }
+
+  .amenity-experience-content {
+    padding: 70px 25px;
+  }
+
+  .amenity-experience-image img {
+    min-height: 420px;
+  }
+
+  .amenities-final-cta {
+    padding: 80px 25px;
+  }
+
+  .amenities-final-cta h2 {
+    font-size: 40px;
+  }
+
+}
+
+
+@media (max-width: 480px) {
+
+  .amenities-details-hero {
+    height: 430px;
+  }
+
+  .amenities-hero-content span {
+    letter-spacing: 3px;
+  }
+
+  .amenities-hero-content h1 {
+    font-size: 32px;
+  }
+
+  .amenities-intro-content h2,
+  .amenity-experience-content h2 {
+    font-size: 31px;
+  }
+
+  .amenity-experience-image img {
+    min-height: 350px;
+  }
+
+  .amenities-final-cta h2 {
+    font-size: 32px;
+  }
+
+}
+
+/* =========================================
+   EXPLORE AMENITIES BUTTON
+========================================= */
+
+.amenities-explore {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 45px;
+}
+
+.amenities-explore button {
+  padding: 15px 32px;
+  background: #d4af37;
+  color: #0f2347;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.amenities-explore button:hover {
+  background: #e5c44f;
+  color: #0f2347;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(15, 35, 71, 0.15);
+}
+
+/* =========================================
+   AMENITIES FINAL CTA BUTTON
+========================================= */
+
+.amenities-cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 210px;
+  padding: 15px 32px;
+  box-sizing: border-box;
+
+  background: #d4af37;
+  color: #0f2347;
+
+  border: 1px solid #d4af37;
+
+  text-decoration: none;
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+
+  cursor: pointer;
+
+  transition: all 0.3s ease;
+}
+
+.amenities-cta-button:hover {
+  background: #e5c44f;
+  border-color: #e5c44f;
+  color: #0f2347;
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.18);
+}

@@ -1,0 +1,306 @@
+/* ===================================
+            NAVBAR
+=================================== */
+
+.navbar{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+
+    padding:20px 7%;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    z-index:1000;
+
+    background:rgba(8,28,58,.82);
+
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+
+    border-bottom:1px solid rgba(212,175,55,.15);
+
+    transition:all .35s ease;
+
+    box-sizing:border-box;
+
+}
+
+/* ===================================
+            Logo
+=================================== */
+
+.logo{
+    color:#fff;
+}
+
+.logo-small{
+
+    display:block;
+
+    color:#D4AF37;
+
+    font-size:12px;
+
+    letter-spacing:5px;
+
+    margin-bottom:6px;
+
+    font-weight:600;
+
+}
+
+.logo h2{
+
+    margin:0;
+
+    color:#fff;
+
+    font-size:30px;
+
+    font-family:"Playfair Display", serif;
+
+    font-weight:600;
+
+    line-height:1.1;
+
+}
+
+/* ===================================
+            Navigation
+=================================== */
+
+nav ul{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:45px;
+
+    list-style:none;
+
+    margin:0;
+
+    padding:0;
+
+}
+
+nav ul li a{
+
+    position:relative;
+
+    text-decoration:none;
+
+    color:#fff;
+
+    font-size:17px;
+
+    font-weight:500;
+
+    transition:.35s ease;
+
+}
+
+nav ul li a::after{
+
+    content:"";
+
+    position:absolute;
+
+    left:0;
+    bottom:-8px;
+
+    width:0;
+
+    height:2px;
+
+    background:#D4AF37;
+
+    border-radius:2px;
+
+    transition:.35s ease;
+
+}
+
+nav ul li a:hover{
+
+    color:#D4AF37;
+
+}
+
+nav ul li a:hover::after{
+
+    width:100%;
+
+}
+
+/* ===================================
+            Right Side
+=================================== */
+
+.nav-right{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:28px;
+
+}
+
+.phone{
+
+    color:#fff;
+
+    font-size:16px;
+
+    font-weight:500;
+
+    white-space:nowrap;
+
+}
+
+.nav-right button{
+
+    padding:15px 34px;
+
+    border:none;
+
+    border-radius:50px;
+
+    background:linear-gradient(135deg,#D4AF37,#C79B2A);
+
+    color:#081C3A;
+
+    font-size:15px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:all .35s ease;
+
+}
+
+.nav-right button:hover{
+
+    background:#fff;
+
+    color:#081C3A;
+
+    transform:translateY(-4px) scale(1.03);
+
+    box-shadow:0 14px 34px rgba(212,175,55,.35);
+
+}
+
+/* ===================================
+        Responsive
+=================================== */
+
+@media(max-width:1200px){
+
+    .navbar{
+
+        padding:18px 6%;
+
+    }
+
+    nav ul{
+
+        gap:28px;
+
+    }
+
+    .phone{
+
+        display:none;
+
+    }
+
+}
+
+@media(max-width:900px){
+
+    .navbar{
+
+        padding:18px 6%;
+
+    }
+
+    nav{
+
+        display:none;
+
+    }
+
+    .logo h2{
+
+        font-size:28px;
+
+    }
+
+    .nav-right button{
+
+        padding:13px 24px;
+
+        font-size:14px;
+
+    }
+
+}
+
+@media(max-width:600px){
+
+    .navbar{
+
+        padding:16px 5%;
+
+    }
+
+    .logo-small{
+
+        font-size:10px;
+
+        letter-spacing:4px;
+
+    }
+
+    .logo h2{
+
+        font-size:24px;
+
+    }
+
+    .nav-right button{
+
+        padding:12px 18px;
+
+        font-size:13px;
+
+    }
+
+}
+
+/* Active Navigation Link */
+
+nav ul li a.active {
+    color: #c8a96a;
+}
+
+nav ul li a.active::after {
+    width: 100%;
+}
+
+/* Smooth transition */
+
+nav ul li a {
+    transition: color 0.3s ease;
+}

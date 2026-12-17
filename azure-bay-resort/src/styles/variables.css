@@ -1,0 +1,47 @@
+:root {
+
+    /* ================================
+       COLORS
+    ================================= */
+
+    --primary-color: #0B1F3A;
+    --secondary-color: #D4AF37;
+    --accent-color: #4EA8DE;
+
+    --white: #ffffff;
+    --black: #111111;
+
+    --text-dark: #222222;
+    --text-light: #777777;
+
+    --background: #F8F9FA;
+
+    /* ================================
+       FONT
+    ================================= */
+
+    --heading-font: "Playfair Display", serif;
+    --body-font: "Poppins", sans-serif;
+
+    /* ================================
+       BORDER RADIUS
+    ================================= */
+
+    --radius-small: 8px;
+    --radius-medium: 15px;
+    --radius-large: 25px;
+    --radius-circle: 50px;
+
+    /* ================================
+       SHADOWS
+    ================================= */
+
+    --shadow-light: 0 5px 20px rgba(0,0,0,0.08);
+    --shadow-medium: 0 10px 30px rgba(0,0,0,0.12);
+
+    /* ================================
+       TRANSITIONS
+    ================================= */
+
+    --transition: 0.4s ease;
+}

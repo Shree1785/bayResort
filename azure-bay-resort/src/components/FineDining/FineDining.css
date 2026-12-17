@@ -1,0 +1,371 @@
+/* ===================================
+        FINE DINING SECTION
+=================================== */
+
+.fine-dining{
+
+    padding:120px 8%;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:80px;
+
+    background:#ffffff;
+
+    overflow:hidden;
+
+}
+
+/* ===================================
+            Left Image
+=================================== */
+
+.fine-image{
+
+    flex:1;
+
+    position:relative;
+
+}
+
+.fine-image img{
+
+    width:100%;
+
+    height:620px;
+
+    object-fit:cover;
+
+    border-radius:24px;
+
+    box-shadow:0 30px 70px rgba(0,0,0,.18);
+
+    transition:all .5s ease;
+
+}
+
+.fine-image img:hover{
+
+    transform:scale(1.02);
+
+    box-shadow:0 35px 80px rgba(0,0,0,.22);
+
+}
+
+/* ===================================
+        Floating Card
+=================================== */
+
+.floating-card{
+
+    position:absolute;
+
+    bottom:55px;
+
+    right:-40px;
+
+    width:330px;
+
+    background:#fff;
+
+    border-radius:20px;
+
+    border-left:4px solid #D4AF37;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:22px;
+
+    padding:22px;
+
+    box-shadow:0 20px 45px rgba(0,0,0,.15);
+
+    transition:all .4s ease;
+
+}
+
+.floating-card:hover{
+
+    transform:translateY(-8px);
+
+    box-shadow:0 30px 60px rgba(0,0,0,.18);
+
+}
+
+.floating-card img{
+
+    width:90px;
+
+    height:90px;
+
+    border-radius:16px;
+
+    object-fit:cover;
+
+}
+
+.floating-card h4{
+
+    font-family:"Playfair Display", serif;
+
+    font-size:24px;
+
+    color:#081C3A;
+
+    margin-bottom:6px;
+
+}
+
+.floating-card span{
+
+    color:#777;
+
+    font-size:15px;
+
+    line-height:24px;
+
+}
+
+/* ===================================
+            Right Content
+=================================== */
+
+.fine-content{
+
+    flex:1;
+
+    max-width:600px;
+
+}
+
+.fine-content span{
+
+    color:#D4AF37;
+
+    letter-spacing:5px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    text-transform:uppercase;
+
+}
+
+.fine-divider{
+
+    width:90px;
+
+    height:3px;
+
+    background:#D4AF37;
+
+    margin:20px 0 35px;
+
+    border-radius:10px;
+
+}
+
+.fine-content h2{
+
+    font-family:"Playfair Display", serif;
+
+    font-size:54px;
+
+    color:#081C3A;
+
+    line-height:1.2;
+
+    margin-bottom:25px;
+
+}
+
+.fine-content p{
+
+    color:#666;
+
+    font-size:18px;
+
+    line-height:34px;
+
+    margin-bottom:35px;
+
+}
+
+/* ===================================
+            Feature List
+=================================== */
+
+.fine-list{
+
+    display:grid;
+
+    gap:18px;
+
+    margin-bottom:40px;
+
+}
+
+.fine-list div{
+
+    font-size:18px;
+
+    color:#081C3A;
+
+    padding-left:6px;
+
+}
+
+/* ===================================
+            Button
+=================================== */
+
+.fine-content button{
+
+    border:none;
+
+    background:#081C3A;
+
+    color:#fff;
+
+    padding:18px 48px;
+
+    border-radius:40px;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:all .35s ease;
+
+}
+
+.fine-content button:hover{
+
+    background:#D4AF37;
+
+    color:#081C3A;
+
+    transform:translateY(-4px);
+
+    box-shadow:0 15px 30px rgba(212,175,55,.35);
+
+}
+
+/* ===================================
+            Responsive
+=================================== */
+
+@media(max-width:1100px){
+
+.fine-dining{
+
+    flex-direction:column;
+
+    gap:70px;
+
+}
+
+.fine-image{
+
+    width:100%;
+
+}
+
+.fine-image img{
+
+    height:500px;
+
+}
+
+.floating-card{
+
+    right:20px;
+
+    bottom:20px;
+
+    width:300px;
+
+}
+
+.fine-content{
+
+    max-width:100%;
+
+    width:100%;
+
+}
+
+.fine-content h2{
+
+    font-size:46px;
+
+}
+
+}
+
+@media(max-width:768px){
+
+.fine-dining{
+
+    padding:90px 6%;
+
+}
+
+.fine-image img{
+
+    height:360px;
+
+}
+
+.floating-card{
+
+    position:relative;
+
+    right:0;
+
+    bottom:0;
+
+    margin-top:20px;
+
+    width:100%;
+
+    border-left:4px solid #D4AF37;
+
+}
+
+.fine-content h2{
+
+    font-size:36px;
+
+}
+
+.fine-content p{
+
+    font-size:16px;
+
+    line-height:30px;
+
+}
+
+.fine-list div{
+
+    font-size:16px;
+
+}
+
+.fine-content button{
+
+    width:100%;
+
+}
+
+}
