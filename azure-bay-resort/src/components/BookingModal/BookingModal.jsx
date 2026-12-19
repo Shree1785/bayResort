@@ -1,7 +1,18 @@
+
 import "./BookingModal.css";
-import { useState, useEffect } from "react";
+import "../BookingBar/BookingBar.css";
+
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
+
+import DatePicker from "react-datepicker";
+import Select from "react-select";
+import "react-datepicker/dist/react-datepicker.css";
+
+// =========================
+// ROOM DETAILS
+// =========================
 
 const roomDetails = {
   "Deluxe Ocean Room": {
@@ -33,6 +44,75 @@ const roomDetails = {
   },
 };
 
+// =========================
+// DATE FORMAT
+// =========================
+
+const formatDate = (date) => {
+  if (!date) return "";
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const parseDate = (date) => {
+  if (!date) return null;
+
+  const [year, month, day] = date.split("-").map(Number);
+
+  return new Date(year, month - 1, day);
+};
+
+const getNextDate = (date) => {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + 1);
+  return nextDate;
+};
+
+// =========================
+// DINING TIME SLOTS
+// =========================
+
+const timeOptions = [
+  {
+    label: "BREAKFAST",
+
+    options: [
+      { value: "07:00", label: "07:00 AM" },
+      { value: "08:00", label: "08:00 AM" },
+      { value: "09:00", label: "09:00 AM" },
+      { value: "10:00", label: "10:00 AM" },
+    ],
+  },
+
+  {
+    label: "LUNCH",
+
+    options: [
+      { value: "12:00", label: "12:00 PM" },
+      { value: "13:00", label: "01:00 PM" },
+      { value: "14:00", label: "02:00 PM" },
+    ],
+  },
+
+  {
+    label: "DINNER",
+
+    options: [
+      { value: "19:00", label: "07:00 PM" },
+      { value: "20:00", label: "08:00 PM" },
+      { value: "21:00", label: "09:00 PM" },
+      { value: "22:00", label: "10:00 PM" },
+    ],
+  },
+];
+
+// =========================
+// BOOKING MODAL
+// =========================
 
 const BookingModal = ({ isOpen, onClose, roomType }) => {
 
@@ -43,188 +123,582 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
     roomType: roomType || "Deluxe Ocean Room",
     checkIn: "",
     checkOut: "",
+    reservationDate: "",
+    reservationTime: "",
     guests: 1,
     specialRequest: "",
   };
 
-
   const [booking, setBooking] = useState(initialState);
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [bookedTimes, setBookedTimes] = useState([]);
+
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+
+  const [slotsError, setSlotsError] = useState("");
+
+  const [loadedDate, setLoadedDate] = useState("");
+
+  const slotRequestRef = useRef(0);
+
+  const isDiningReservation =
+    booking.roomType === "Dining Reservation";
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const diningToday = parseDate(
+    new Date(Date.now() + 330 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10)
+  );
+
+  // =========================
+  // RESET FORM
+  // =========================
 
   useEffect(() => {
 
-    if (roomType) {
+    if (isOpen) {
 
-      setBooking((prev) => ({
-        ...prev,
-        roomType,
-      }));
+      setBooking({
+        name: "",
+        email: "",
+        phone: "",
+        roomType: roomType || "Deluxe Ocean Room",
+        checkIn: "",
+        checkOut: "",
+        reservationDate: "",
+        reservationTime: "",
+        guests: 1,
+        specialRequest: "",
+      });
+
+      setBookedTimes([]);
+      setLoadedDate("");
+      setSlotsError("");
+      setIsLoadingSlots(false);
 
     }
 
-  }, [roomType]);
+    return () => {
+      slotRequestRef.current += 1;
+    };
 
+  }, [isOpen, roomType]);
 
-  const handleChange = (e) => {
+  // =========================
+  // PREVENT BACKGROUND SCROLL
+  // =========================
 
-    setBooking({
-      ...booking,
-      [e.target.name]: e.target.value,
-    });
+  useEffect(() => {
+
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+
+  }, [isOpen]);
+
+  // =========================
+  // FETCH BOOKED DINING SLOTS
+  // =========================
+
+  const fetchBookedSlots = async (date) => {
+
+    if (!date) return;
+
+    const requestId = ++slotRequestRef.current;
+
+    setIsLoadingSlots(true);
+    setSlotsError("");
+
+    try {
+
+      const response = await axios.get(
+        "http://localhost:5000/api/booking/dining-slots",
+        {
+          params: {
+            date: date,
+          },
+          timeout: 10000,
+        }
+      );
+
+      if (requestId !== slotRequestRef.current) {
+        return;
+      }
+
+      if (
+        !response.data.success ||
+        !Array.isArray(response.data.bookedTimes)
+      ) {
+        throw new Error("Invalid availability response");
+      }
+
+      const reservedTimes = response.data.bookedTimes;
+
+      setBookedTimes(reservedTimes);
+      setLoadedDate(date);
+
+      // Clear selected time if another customer
+      // has already reserved it.
+
+      setBooking((prev) => {
+
+        if (
+          prev.reservationDate === date &&
+          reservedTimes.includes(prev.reservationTime)
+        ) {
+
+          return {
+            ...prev,
+            reservationTime: "",
+          };
+
+        }
+
+        return prev;
+
+      });
+
+    } catch (error) {
+
+      if (requestId !== slotRequestRef.current) {
+        return;
+      }
+
+      console.error("Error fetching dining slots:", error);
+
+      setLoadedDate("");
+
+      setSlotsError(
+        "Unable to check availability. Please try again."
+      );
+
+    } finally {
+
+      if (requestId === slotRequestRef.current) {
+        setIsLoadingSlots(false);
+      }
+
+    }
 
   };
 
+  // =========================
+  // LOAD SLOTS ON DATE CHANGE
+  // =========================
+
+  useEffect(() => {
+
+    if (
+      !isOpen ||
+      !isDiningReservation ||
+      !booking.reservationDate
+    ) {
+      return;
+    }
+
+    fetchBookedSlots(booking.reservationDate);
+
+    return () => {
+      slotRequestRef.current += 1;
+    };
+
+  }, [
+    isOpen,
+    isDiningReservation,
+    booking.reservationDate,
+  ]);
+
+  // =========================
+  // HANDLE INPUTS
+  // =========================
+
+  const handleChange = (e) => {
+
+    const { name, value } = e.target;
+
+    setBooking((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+  };
+
+  // =========================
+  // DINING DATE
+  // =========================
+
+  const handleReservationDate = (date) => {
+
+    const selectedDate = formatDate(date);
+
+    if (selectedDate === booking.reservationDate) {
+      return;
+    }
+
+    slotRequestRef.current += 1;
+
+    setBookedTimes([]);
+    setLoadedDate("");
+    setSlotsError("");
+    setIsLoadingSlots(Boolean(selectedDate));
+
+    setBooking((prev) => ({
+      ...prev,
+      reservationDate: selectedDate,
+      reservationTime: "",
+      checkIn: selectedDate,
+      checkOut: selectedDate,
+    }));
+
+  };
+
+  // =========================
+  // ROOM CHECK-IN
+  // =========================
+
+  const handleCheckIn = (date) => {
+
+    const selectedDate = formatDate(date);
+
+    setBooking((prev) => ({
+      ...prev,
+
+      checkIn: selectedDate,
+
+      checkOut:
+        selectedDate &&
+        (!prev.checkOut || prev.checkOut <= selectedDate)
+          ? formatDate(getNextDate(date))
+          : selectedDate
+            ? prev.checkOut
+            : "",
+    }));
+
+  };
+
+  // =========================
+  // DISABLE PAST TIME SLOTS
+  // =========================
+
+  const isPastTime = (time) => {
+
+    if (!booking.reservationDate) return true;
+
+    const selectedDateTime = new Date(
+      `${booking.reservationDate}T${time}:00+05:30`
+    );
+
+    return selectedDateTime <= new Date();
+
+  };
+
+  // =========================
+  // GROUPED DINING TIMINGS
+  // =========================
+
+  const availableTimeOptions = timeOptions.map((group) => ({
+
+    ...group,
+
+    options: group.options.map((option) => {
+
+      const alreadyBooked = bookedTimes.includes(option.value);
+
+      const pastTime = isPastTime(option.value);
+
+      return {
+
+        ...option,
+
+        alreadyBooked,
+
+        isDisabled:
+          alreadyBooked ||
+          pastTime ||
+          isLoadingSlots ||
+          Boolean(slotsError) ||
+          loadedDate !== booking.reservationDate,
+
+        label: alreadyBooked
+          ? `${option.label} - Already Booked`
+          : pastTime
+            ? `${option.label} - Unavailable`
+            : option.label,
+
+      };
+
+    }),
+
+  }));
+
+  // =========================
+  // HANDLE SUBMIT
+  // =========================
 
   const handleSubmit = async (e) => {
 
     e.preventDefault();
 
+    if (isSubmitting) return;
+
+    if (isDiningReservation) {
+
+      if (!booking.reservationDate || !booking.reservationTime) {
+
+        Swal.fire({
+          icon: "warning",
+          title: "Select Date and Time",
+          text: "Please select your reservation date and time.",
+          confirmButtonColor: "#D4AF37",
+        });
+
+        return;
+
+      }
+
+      if (isPastTime(booking.reservationTime)) {
+
+        Swal.fire({
+          icon: "warning",
+          title: "Invalid Reservation Time",
+          text: "Please select a future reservation time.",
+          confirmButtonColor: "#D4AF37",
+        });
+
+        return;
+
+      }
+
+      if (
+        isLoadingSlots ||
+        slotsError ||
+        loadedDate !== booking.reservationDate
+      ) {
+
+        Swal.fire({
+          icon: "warning",
+          title: "Availability Not Verified",
+          text: "Please check the available timings again.",
+          confirmButtonColor: "#D4AF37",
+        });
+
+        return;
+
+      }
+
+      if (bookedTimes.includes(booking.reservationTime)) {
+
+        Swal.fire({
+          icon: "warning",
+          title: "Time Slot Already Booked!",
+          text: "Please select another reservation time.",
+          confirmButtonColor: "#D4AF37",
+        });
+
+        return;
+
+      }
+
+    } else {
+
+      if (
+        !booking.checkIn ||
+        !booking.checkOut ||
+        booking.checkIn < formatDate(today) ||
+        booking.checkOut <= booking.checkIn
+      ) {
+
+        Swal.fire({
+          icon: "warning",
+          title: "Invalid Dates",
+          text: "Please select valid check-in and check-out dates.",
+          confirmButtonColor: "#D4AF37",
+        });
+
+        return;
+
+      }
+
+    }
+
+    setIsSubmitting(true);
+
     try {
 
-      await axios.post(
+      const response = await axios.post(
         "http://localhost:5000/api/booking",
-        booking
+        {
+          ...booking,
+          guests: Number(booking.guests),
+        }
       );
-
 
       await Swal.fire({
 
         icon: "success",
 
-        title: "Booking Confirmed!",
+        title: isDiningReservation
+          ? "Reservation Request Received!"
+          : "Booking Request Received!",
 
         html: `
           <p>Thank you for choosing <b>Azure Bay Resort</b>.</p>
-          <p>Your booking request has been received successfully.</p>
-          <p>📧 A confirmation email has been sent.</p>
+
+          <p>Your request has been received successfully.</p>
+
+          ${
+            response.data.emailsSent === true
+              ? "<p>📧 An email notification has been sent.</p>"
+              : ""
+          }
+
           <p>We look forward to welcoming you!</p>
         `,
 
         confirmButtonText: "Done",
-
         confirmButtonColor: "#D4AF37",
 
       });
 
+      setBooking(initialState);
 
-      setBooking({
-
-        ...initialState,
-
-        roomType:
-          roomType || "Deluxe Ocean Room",
-
-      });
-
+      setBookedTimes([]);
+      setLoadedDate("");
 
       onClose();
-
 
     } catch (error) {
 
       console.error(error);
 
+      // Another customer may have booked the same
+      // time before this request reached the server.
 
-      Swal.fire({
+      if (
+        isDiningReservation &&
+        error.response?.status === 409
+      ) {
 
-        icon: "error",
+        setBooking((prev) => ({
+          ...prev,
+          reservationTime: "",
+        }));
 
-        title: "Booking Failed",
+        await fetchBookedSlots(booking.reservationDate);
 
-        text: "Something went wrong. Please try again.",
+        await Swal.fire({
+          icon: "warning",
+          title: "Time Slot Already Booked!",
+          text:
+            error.response?.data?.message ||
+            "Another customer has reserved this timing. Please select another time.",
+          confirmButtonColor: "#D4AF37",
+        });
 
-        confirmButtonColor: "#D4AF37",
+      } else {
 
-      });
+        Swal.fire({
+          icon: "error",
+          title: "Booking Failed",
+          text:
+            error.response?.data?.message ||
+            "Something went wrong. Please try again.",
+          confirmButtonColor: "#D4AF37",
+        });
+
+      }
+
+    } finally {
+
+      setIsSubmitting(false);
 
     }
 
   };
 
-
   if (!isOpen) return null;
-
-
-  const isDiningReservation =
-    booking.roomType === "Dining Reservation";
-
 
   return (
 
     <div className="booking-overlay">
 
-      <div className="booking-modal">
-
+      <div
+        className="booking-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="booking-modal-title"
+      >
 
         {/* CLOSE BUTTON */}
 
         <button
+          type="button"
           className="close-btn"
           onClick={onClose}
+          disabled={isSubmitting}
+          aria-label="Close booking form"
         >
           ×
         </button>
 
-
         {/* TITLE */}
 
-        <h2>
+        <h2 id="booking-modal-title">
+
           {isDiningReservation
             ? "Reserve Your Table"
             : "Book Your Stay"}
+
         </h2>
 
-
         <p>
+
           {isDiningReservation
             ? "Reserve your dining experience at Azure Bay Resort."
             : "Reserve your luxury experience at Azure Bay Resort."}
-        </p>
 
+        </p>
 
         {/* BOOKING SUMMARY */}
 
         <div className="booking-summary">
 
           <h3>
+
             {isDiningReservation
               ? "Dining Reservation"
               : "Booking Summary"}
-          </h3>
 
+          </h3>
 
           <div className="summary-card">
 
-            <h4>
-              {booking.roomType}
-            </h4>
+            <h4>{booking.roomType}</h4>
 
+            <p>💰 {roomDetails[booking.roomType]?.price}</p>
 
-            <p>
-              💰 {roomDetails[booking.roomType]?.price}
-            </p>
+            <p>👥 {roomDetails[booking.roomType]?.guests}</p>
 
+            <p>⭐ {roomDetails[booking.roomType]?.feature1}</p>
 
-            <p>
-              👥 {roomDetails[booking.roomType]?.guests}
-            </p>
-
-
-            <p>
-              ⭐ {roomDetails[booking.roomType]?.feature1}
-            </p>
-
-
-            <p>
-              🍽 {roomDetails[booking.roomType]?.feature2}
-            </p>
+            <p>🍽 {roomDetails[booking.roomType]?.feature2}</p>
 
           </div>
 
         </div>
 
-
-        {/* FORM */}
+        {/* BOOKING FORM */}
 
         <form
           className="booking-form"
@@ -235,94 +709,383 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
             type="text"
             name="name"
             placeholder="Full Name"
+            aria-label="Full Name"
             value={booking.name}
             onChange={handleChange}
+            disabled={isSubmitting}
             required
           />
-
 
           <input
             type="email"
             name="email"
             placeholder="Email Address"
+            aria-label="Email Address"
             value={booking.email}
             onChange={handleChange}
+            disabled={isSubmitting}
             required
           />
-
 
           <input
             type="tel"
             name="phone"
             placeholder="Phone Number"
+            aria-label="Phone Number"
             value={booking.phone}
             onChange={handleChange}
+            disabled={isSubmitting}
             required
           />
 
-
           <input
             type="text"
+            aria-label="Reservation Type"
             value={booking.roomType}
             readOnly
           />
 
+          {/* DINING DATE AND TIME */}
 
-          {/* DATE / TIME */}
+          {isDiningReservation ? (
 
-          <div className="date-row">
+            <div className="date-row">
+
+              {/* RESERVATION DATE */}
+
+              <div className="booking-field">
+
+                <label htmlFor="reservation-date">
+                  Reservation Date
+                </label>
+
+                <DatePicker
+                  id="reservation-date"
+                  selected={parseDate(booking.reservationDate)}
+                  onChange={handleReservationDate}
+                  minDate={diningToday}
+                  dateFormat="dd MMM yyyy"
+                  placeholderText="Select Date"
+                  calendarClassName="resort-calendar"
+                  popperClassName="resort-calendar-popper"
+                  portalId="booking-calendar-portal"
+                  showIcon
+                  toggleCalendarOnIconClick
+                  disabled={isSubmitting}
+                  required
+                />
+
+              </div>
+
+              {/* RESERVATION TIME */}
+
+              <div className="booking-field">
+
+                <label htmlFor="reservation-time">
+                  Reservation Time
+                </label>
+
+                <Select
+
+                  inputId="reservation-time"
+
+                  options={availableTimeOptions}
+
+                  value={
+                    availableTimeOptions
+                      .flatMap((group) => group.options)
+                      .find(
+                        (option) =>
+                          option.value === booking.reservationTime
+                      ) || null
+                  }
+
+                  onChange={(option) =>
+                    setBooking((prev) => ({
+                      ...prev,
+                      reservationTime: option?.value || "",
+                    }))
+                  }
+
+                  onMenuOpen={() => {
+                    if (booking.reservationDate) {
+                      fetchBookedSlots(booking.reservationDate);
+                    }
+                  }}
+
+                  className="booking-time-select"
+
+                  classNamePrefix="booking-time-select"
+
+                  placeholder={
+                    isLoadingSlots
+                      ? "Checking Availability..."
+                      : "Select Time"
+                  }
+
+                  isSearchable={false}
+
+                  isClearable={false}
+
+                  isLoading={isLoadingSlots}
+
+                  isDisabled={
+                    !booking.reservationDate ||
+                    isSubmitting
+                  }
+
+                  menuPlacement="auto"
+
+                  maxMenuHeight={260}
+
+                  menuPortalTarget={document.body}
+
+                  styles={{
+
+                    groupHeading: (base) => ({
+                      ...base,
+                      color: "#D4AF37",
+                      fontWeight: 700,
+                      fontSize: "12px",
+                      letterSpacing: "1px",
+                      textTransform: "uppercase",
+                      marginBottom: "8px",
+                    }),
+
+                    group: (base) => ({
+                      ...base,
+                      paddingTop: "10px",
+                      paddingBottom: "10px",
+                      borderBottom:
+                        "1px solid rgba(212,175,55,.2)",
+                    }),
+
+                    menu: (base) => ({
+                      ...base,
+                      backgroundColor: "#081C3A",
+                      border: "1px solid #D4AF37",
+                      borderRadius: "12px",
+                      overflow: "hidden",
+                    }),
+
+                    option: (base, state) => ({
+                      ...base,
+
+                      backgroundColor: state.isSelected
+                        ? "#D4AF37"
+                        : state.isFocused && !state.isDisabled
+                          ? "rgba(212,175,55,.2)"
+                          : "#081C3A",
+
+                      color: state.data.alreadyBooked
+                        ? "#FCA5A5"
+                        : state.isDisabled
+                          ? "#66758A"
+                          : state.isSelected
+                            ? "#081C3A"
+                            : state.isFocused
+                              ? "#D4AF37"
+                              : "#FFFFFF",
+
+                      cursor: state.isDisabled
+                        ? "not-allowed"
+                        : "pointer",
+
+                      textDecoration: state.data.alreadyBooked
+                        ? "line-through"
+                        : "none",
+
+                      borderRadius: "6px",
+
+                      padding: "10px 12px",
+
+                      fontSize: "13px",
+                    }),
+
+                    menuList: (base) => ({
+                      ...base,
+                      padding: "6px",
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#D4AF37 #081C3A",
+                    }),
+
+                    menuPortal: (base) => ({
+                      ...base,
+                      zIndex: 10001,
+                    }),
+
+                  }}
+
+                />
+
+                {slotsError && (
+
+                  <div
+                    role="alert"
+                    style={{
+                      color: "#DC2626",
+                      fontSize: "11px",
+                      marginTop: "5px",
+                    }}
+                  >
+
+                    {slotsError}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        fetchBookedSlots(booking.reservationDate)
+                      }
+                      disabled={isLoadingSlots || isSubmitting}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        color: "#B89628",
+                        cursor: "pointer",
+                        textDecoration: "underline",
+                        marginLeft: "5px",
+                      }}
+                    >
+                      Retry
+                    </button>
+
+                  </div>
+
+                )}
+
+              </div>
+
+            </div>
+
+          ) : (
+
+            /* ROOM CHECK-IN AND CHECK-OUT */
+
+            <div className="date-row">
+
+              <div className="booking-field">
+
+                <label htmlFor="room-check-in">
+                  Check In
+                </label>
+
+                <DatePicker
+                  id="room-check-in"
+                  selected={parseDate(booking.checkIn)}
+                  onChange={handleCheckIn}
+                  minDate={today}
+                  dateFormat="dd MMM yyyy"
+                  placeholderText="Check In"
+                  calendarClassName="resort-calendar"
+                  popperClassName="resort-calendar-popper"
+                  portalId="booking-calendar-portal"
+                  showIcon
+                  toggleCalendarOnIconClick
+                  disabled={isSubmitting}
+                  required
+                />
+
+              </div>
+
+              <div className="booking-field">
+
+                <label htmlFor="room-check-out">
+                  Check Out
+                </label>
+
+                <DatePicker
+                  id="room-check-out"
+                  selected={parseDate(booking.checkOut)}
+
+                  onChange={(date) =>
+                    setBooking((prev) => ({
+                      ...prev,
+                      checkOut: formatDate(date),
+                    }))
+                  }
+
+                  minDate={getNextDate(
+                    parseDate(booking.checkIn) || today
+                  )}
+
+                  dateFormat="dd MMM yyyy"
+                  placeholderText="Check Out"
+                  calendarClassName="resort-calendar"
+                  popperClassName="resort-calendar-popper"
+                  portalId="booking-calendar-portal"
+                  showIcon
+                  toggleCalendarOnIconClick
+                  disabled={isSubmitting}
+                  required
+                />
+
+              </div>
+
+            </div>
+
+          )}
+
+          {/* GUESTS */}
+
+          <div className="booking-field">
+
+            <label htmlFor="booking-guests">
+              Number of Guests
+            </label>
 
             <input
-              type="date"
-              name="checkIn"
-              value={booking.checkIn}
+              id="booking-guests"
+              type="number"
+              name="guests"
+              min="1"
+              value={booking.guests}
               onChange={handleChange}
-              required
-            />
-
-            <input
-              type="date"
-              name="checkOut"
-              value={booking.checkOut}
-              onChange={handleChange}
+              disabled={isSubmitting}
               required
             />
 
           </div>
 
-
-          {/* GUESTS */}
-
-          <input
-            type="number"
-            name="guests"
-            min="1"
-            value={booking.guests}
-            onChange={handleChange}
-            required
-          />
-
-
-          {/* SPECIAL REQUEST */}
+          {/* SPECIAL REQUESTS */}
 
           <textarea
-            rows="4"
+            rows="3"
             name="specialRequest"
             placeholder="Special Requests"
+            aria-label="Special Requests"
             value={booking.specialRequest}
             onChange={handleChange}
+            disabled={isSubmitting}
           />
 
-
-          {/* SUBMIT */}
+          {/* SUBMIT BUTTON */}
 
           <button
             type="submit"
             className="confirm-btn"
+            disabled={
+              isSubmitting ||
+              (
+                isDiningReservation &&
+                (
+                  isLoadingSlots ||
+                  Boolean(slotsError) ||
+                  !booking.reservationDate ||
+                  !booking.reservationTime ||
+                  loadedDate !== booking.reservationDate ||
+                  bookedTimes.includes(booking.reservationTime) ||
+                  isPastTime(booking.reservationTime)
+                )
+              )
+            }
           >
-            {isDiningReservation
-              ? "Confirm Table Reservation"
-              : "Confirm Booking"}
+
+            {isSubmitting
+              ? "Submitting..."
+              : isDiningReservation
+                ? "Confirm Table Reservation"
+                : "Confirm Booking"}
+
           </button>
 
         </form>
@@ -334,6 +1097,5 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   );
 
 };
-
 
 export default BookingModal;

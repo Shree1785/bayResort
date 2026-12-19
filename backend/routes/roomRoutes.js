@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const router = express.Router();
@@ -6,6 +7,7 @@ const {
   addRoom,
   getAllRooms,
   getAvailableRooms,
+  checkAvailability,
   updateRoom,
   deleteRoom,
 } = require("../controllers/roomController");
@@ -29,7 +31,6 @@ router.post(
 // GET ALL ROOMS
 // =====================================================
 // ADMIN ONLY
-// Used by Admin Rooms page.
 
 router.get(
   "/",
@@ -42,11 +43,21 @@ router.get(
 // GET AVAILABLE ROOMS
 // =====================================================
 // PUBLIC ROUTE
-// Used by the main website.
 
 router.get(
   "/available",
   getAvailableRooms
+);
+
+
+// =====================================================
+// CHECK DATE-WISE ROOM AVAILABILITY
+// =====================================================
+// PUBLIC ROUTE
+
+router.get(
+  "/check-availability",
+  checkAvailability
 );
 
 
