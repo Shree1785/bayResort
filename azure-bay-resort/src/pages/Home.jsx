@@ -17,53 +17,138 @@ import Loader from "../components/Loader/Loader";
 import Stats from "../components/Stats/Stats";
 import BookingModal from "../components/BookingModal/BookingModal";
 
-
 const Home = () => {
 
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [selectedRoom, setSelectedRoom] = useState("");
+  const [isBookingOpen, setIsBookingOpen] =
+    useState(false);
+
+  const [selectedRoom, setSelectedRoom] =
+    useState("");
+
+  const [bookingDetails, setBookingDetails] =
+    useState(null);
 
 
   /* =========================================
-     HANDLE HASH SCROLL
+       OPEN NORMAL BOOKING MODAL
+  ========================================= */
+
+  const handleOpenBooking = (roomName = "") => {
+
+    setSelectedRoom(roomName);
+
+    setBookingDetails(null);
+
+    setIsBookingOpen(true);
+
+  };
+
+
+  /* =========================================
+       OPEN BOOKING FROM AVAILABILITY RESULTS
+  ========================================= */
+
+  const handleAvailableRoomBooking = (
+    room,
+    searchDetails
+  ) => {
+
+    if (!room || !searchDetails) return;
+
+    setSelectedRoom(room.roomName);
+
+    setBookingDetails({
+
+      roomId: room._id,
+
+      roomType: room.roomName,
+
+      checkIn: searchDetails.checkIn,
+
+      checkOut: searchDetails.checkOut,
+
+      adults: searchDetails.adults,
+
+      children: searchDetails.children,
+
+      guests: searchDetails.totalGuests,
+
+      rooms: searchDetails.rooms,
+
+      totalNights: room.totalNights,
+
+      pricePerNight: room.pricePerNight,
+
+      totalAmount: room.totalAmount,
+
+      capacity: room.capacity,
+
+      availableRooms: room.availableRooms,
+
+    });
+
+    setIsBookingOpen(true);
+
+  };
+
+
+  /* =========================================
+       CLOSE BOOKING MODAL
+  ========================================= */
+
+  const handleCloseBooking = () => {
+
+    setIsBookingOpen(false);
+
+    setSelectedRoom("");
+
+    setBookingDetails(null);
+
+  };
+
+
+  /* =========================================
+       HANDLE HASH SCROLL
   ========================================= */
 
   useEffect(() => {
 
-    if (window.location.hash === "#rooms") {
-
-      const scrollToRooms = () => {
-
-        const roomsSection = document.getElementById("rooms");
-
-        if (roomsSection) {
-
-          const navbarOffset = 90;
-
-          const sectionPosition =
-            roomsSection.getBoundingClientRect().top +
-            window.scrollY -
-            navbarOffset;
-
-          window.scrollTo({
-            top: sectionPosition,
-            behavior: "smooth",
-          });
-
-        }
-
-      };
-
-
-      // Wait until the Home page sections are rendered
-      setTimeout(scrollToRooms, 100);
-
+    if (window.location.hash !== "#rooms") {
+      return;
     }
+
+    const scrollToRooms = () => {
+
+      const roomsSection =
+        document.getElementById("rooms");
+
+      if (roomsSection) {
+
+        const navbarOffset = 90;
+
+        const sectionPosition =
+          roomsSection.getBoundingClientRect().top +
+          window.scrollY -
+          navbarOffset;
+
+        window.scrollTo({
+          top: sectionPosition,
+          behavior: "smooth",
+        });
+
+      }
+
+    };
+
+    const timer = setTimeout(scrollToRooms, 100);
+
+    return () => clearTimeout(timer);
 
   }, []);
 
 
   return (
+
     <>
 
       <Loader />
@@ -72,17 +157,16 @@ const Home = () => {
 
 
       <Navbar
-        openBooking={() => {
-          setSelectedRoom("");
-          setIsBookingOpen(true);
-        }}
+        openBooking={() => handleOpenBooking()}
       />
 
 
       <Hero />
 
 
-      <BookingBar />
+      <BookingBar
+        onBookRoom={handleAvailableRoomBooking}
+      />
 
 
       <About />
@@ -92,10 +176,7 @@ const Home = () => {
 
 
       <Rooms
-        openBooking={(roomName) => {
-          setSelectedRoom(roomName);
-          setIsBookingOpen(true);
-        }}
+        openBooking={handleOpenBooking}
       />
 
 
@@ -123,15 +204,14 @@ const Home = () => {
       <BookingModal
         isOpen={isBookingOpen}
         roomType={selectedRoom}
-        onClose={() => {
-          setIsBookingOpen(false);
-          setSelectedRoom("");
-        }}
+        bookingDetails={bookingDetails}
+        onClose={handleCloseBooking}
       />
 
     </>
-  );
-};
 
+  );
+
+};
 
 export default Home;

@@ -474,3 +474,544 @@
         font-size: 15px;
     }
 }
+
+/* =========================================
+       ROOM AVAILABILITY RESULTS
+========================================= */
+
+.booking-wrapper {
+    flex-direction: column;
+    align-items: center;
+}
+
+.availability-results {
+    width: 86%;
+    box-sizing: border-box;
+    margin-top: 35px;
+    margin-bottom: 40px;
+    padding: 40px;
+    background: #FFFFFF;
+    border: 1px solid rgba(212, 175, 55, .25);
+    border-radius: 22px;
+    box-shadow: 0 15px 45px rgba(8, 28, 58, .10);
+    animation: availabilityFadeIn .5s ease;
+}
+
+@keyframes availabilityFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================
+       AVAILABILITY HEADER
+========================================= */
+
+.availability-header {
+    position: relative;
+    text-align: center;
+    padding: 10px 40px 30px;
+}
+
+.availability-subtitle {
+    display: block;
+    color: #B49425;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+.availability-header h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: #081C3A;
+    margin: 0 0 18px;
+}
+
+.availability-header h2::after {
+    content: "";
+    display: block;
+    width: 80px;
+    height: 3px;
+    background: #D4AF37;
+    border-radius: 10px;
+    margin: 15px auto 0;
+}
+
+.availability-search-summary {
+    display: inline-block;
+    background: #F8F5EB;
+    border: 1px solid rgba(212, 175, 55, .25);
+    color: #081C3A;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.8;
+    padding: 12px 22px;
+    border-radius: 10px;
+    margin: 0;
+}
+
+
+/* =========================================
+       CLOSE BUTTON
+========================================= */
+
+.availability-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #081C3A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    transition: .3s ease;
+}
+
+.availability-close:hover {
+    background: #D4AF37;
+    color: #081C3A;
+    transform: rotate(90deg);
+}
+
+
+/* =========================================
+       AVAILABLE ROOMS GRID
+========================================= */
+
+.availability-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 30px;
+    align-items: stretch;
+}
+
+
+/* =========================================
+       AVAILABLE ROOM CARD
+========================================= */
+
+.availability-card {
+    width: 100%;
+    max-width: 440px;
+    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border: 1px solid #EEEEEE;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(8, 28, 58, .08);
+    transition: transform .35s ease,
+                box-shadow .35s ease,
+                border-color .35s ease;
+}
+
+.availability-card:hover {
+    transform: translateY(-7px);
+    border-color: #D4AF37;
+    box-shadow: 0 15px 35px rgba(8, 28, 58, .15);
+}
+
+
+/* =========================================
+       ROOM IMAGE
+========================================= */
+
+.availability-image {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    overflow: hidden;
+    background: #E9EDF2;
+}
+
+.availability-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .6s ease;
+}
+
+.availability-card:hover .availability-image img {
+    transform: scale(1.07);
+}
+
+
+/* =========================================
+       AVAILABILITY BADGE
+========================================= */
+
+.availability-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: #D4AF37;
+    color: #081C3A;
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+}
+
+
+/* =========================================
+       ROOM CARD CONTENT
+========================================= */
+
+.availability-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 25px;
+}
+
+.availability-card-content > h3 {
+    font-family: "Playfair Display", serif;
+    color: #081C3A;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.availability-description {
+    color: #666666;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0 0 20px;
+}
+
+
+/* =========================================
+       ROOM DETAILS
+========================================= */
+
+.availability-room-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #EEEEEE;
+}
+
+.availability-room-details span {
+    background: #F4F6F9;
+    color: #081C3A;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+
+/* =========================================
+       ROOM AMENITIES
+========================================= */
+
+.availability-amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 0;
+}
+
+.availability-amenities span {
+    background: #FAF7ED;
+    color: #92731C;
+    border: 1px solid rgba(212, 175, 55, .2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 6px;
+}
+
+
+/* =========================================
+       ROOM PRICE SECTION
+========================================= */
+
+.availability-price {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: auto;
+    padding: 20px 15px;
+    background: #081C3A;
+    border-radius: 12px;
+}
+
+.availability-price small {
+    display: block;
+    color: #D5DBE5;
+    font-size: 11px;
+    font-weight: 400;
+    margin-bottom: 7px;
+}
+
+.availability-price h4 {
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.availability-price h3 {
+    color: #D4AF37;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
+}
+
+
+/* =========================================
+       NO ROOMS AVAILABLE
+========================================= */
+
+.availability-empty {
+    text-align: center;
+    background: #F8F9FB;
+    border: 1px dashed #D4AF37;
+    border-radius: 15px;
+    padding: 45px 25px;
+}
+
+.availability-empty h3 {
+    font-family: "Playfair Display", serif;
+    color: #081C3A;
+    font-size: 28px;
+    margin: 0 0 12px;
+}
+
+.availability-empty p {
+    color: #777777;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+
+/* =========================================
+       TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 992px) {
+
+    .availability-results {
+        padding: 30px 25px;
+    }
+
+    .availability-header h2 {
+        font-size: 36px;
+    }
+
+    .availability-grid {
+        gap: 22px;
+    }
+
+    .availability-image {
+        height: 220px;
+    }
+}
+
+
+/* =========================================
+       MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 576px) {
+
+    .availability-results {
+        width: 90%;
+        margin-top: 25px;
+        padding: 20px 15px;
+        border-radius: 15px;
+    }
+
+    .availability-header {
+        padding: 35px 0 25px;
+    }
+
+    .availability-subtitle {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .availability-header h2 {
+        font-size: 29px;
+    }
+
+    .availability-search-summary {
+        font-size: 12px;
+        padding: 10px 12px;
+    }
+
+    .availability-close {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .availability-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .availability-image {
+        height: 200px;
+    }
+
+    .availability-card-content {
+        padding: 18px;
+    }
+
+    .availability-card-content > h3 {
+        font-size: 23px;
+    }
+
+    .availability-price {
+        padding: 15px 12px;
+        gap: 10px;
+    }
+
+    .availability-price h4 {
+        font-size: 17px;
+    }
+
+    .availability-price h3 {
+        font-size: 22px;
+    }
+
+    .availability-empty {
+        padding: 30px 15px;
+    }
+
+    .availability-empty h3 {
+        font-size: 23px;
+    }
+}
+
+
+/* =========================================
+       REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .availability-results {
+        animation: none;
+    }
+
+    .availability-card,
+    .availability-image img,
+    .availability-close {
+        transition: none;
+    }
+
+    .availability-card:hover,
+    .availability-card:hover .availability-image img,
+    .availability-close:hover {
+        transform: none;
+    }
+}
+
+/* =========================================
+      AVAILABILITY BOOK NOW BUTTON
+========================================= */
+
+.availability-book-btn {
+  width: 100%;
+  margin-top: 22px;
+  padding: 16px 24px;
+
+  background: #D4AF37;
+  color: #081C3A;
+
+  border: 1px solid #D4AF37;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  transition: all 0.3s ease;
+
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.25);
+}
+
+.availability-book-btn span {
+  font-size: 20px;
+  transition: transform 0.3s ease;
+}
+
+/* HOVER EFFECT */
+
+.availability-book-btn:hover:not(:disabled) {
+  background: #081C3A;
+  color: #D4AF37;
+
+  border-color: #081C3A;
+
+  transform: translateY(-3px);
+
+  box-shadow: 0 8px 20px rgba(8, 28, 58, 0.2);
+}
+
+.availability-book-btn:hover:not(:disabled) span {
+  transform: translateX(5px);
+}
+
+/* CLICK EFFECT */
+
+.availability-book-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.availability-book-btn:focus-visible {
+  outline: 3px solid #081C3A;
+  outline-offset: 3px;
+}
+
+/* DISABLED BUTTON */
+
+.availability-book-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 576px) {
+  .availability-book-btn {
+    padding: 14px 18px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+}
