@@ -1,6 +1,8 @@
+
 import "./BookingsTable.css";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 const BookingsTable = () => {
   const [bookings, setBookings] = useState([]);
@@ -75,7 +77,23 @@ const BookingsTable = () => {
         error
       );
 
-      alert("Unable to update booking status.");
+      await fetchBookings();
+
+      Swal.fire({
+        icon: error.response?.status === 409
+          ? "warning"
+          : "error",
+
+        title: error.response?.status === 409
+          ? "Time Slot Already Booked!"
+          : "Unable to Update Booking",
+
+        text:
+          error.response?.data?.message ||
+          "Unable to update booking status.",
+
+        confirmButtonColor: "#D4AF37",
+      });
 
     } finally {
       setUpdatingId(null);
@@ -129,6 +147,67 @@ const BookingsTable = () => {
       .replace(/\s+/g, "-");
   };
 
+  // ===============================
+  // CHECK DINING RESERVATION
+  // ===============================
+
+  const isDiningBooking = (booking) => {
+    return booking.roomType === "Dining Reservation";
+  };
+
+  // ===============================
+  // FORMAT DATE
+  // ===============================
+
+  const formatDate = (date) => {
+    if (!date) return "—";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "—";
+    }
+
+    return parsedDate.toLocaleDateString(
+      "en-IN",
+      {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      }
+    );
+  };
+
+  // ===============================
+  // FORMAT RESERVATION TIME
+  // ===============================
+
+  const formatTime = (time) => {
+    if (
+      !time ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+    ) {
+      return "Not recorded";
+    }
+
+    const [hours, minutes] = time
+      .split(":")
+      .map(Number);
+
+    const period = hours >= 12 ? "PM" : "AM";
+
+    const formattedHours = String(
+      hours % 12 || 12
+    ).padStart(2, "0");
+
+    const formattedMinutes = String(
+      minutes
+    ).padStart(2, "0");
+
+    return `${formattedHours}:${formattedMinutes} ${period}`;
+  };
+
   return (
     <div className="booking-table-container">
 
@@ -158,7 +237,6 @@ const BookingsTable = () => {
 
       </div>
 
-
       {/* ===============================
           EMPTY STATE
       =============================== */}
@@ -179,10 +257,21 @@ const BookingsTable = () => {
 
               <tr>
                 <th>Guest</th>
-                <th>Room</th>
+                <th>Booking Type</th>
                 <th>Guests</th>
-                <th>Check In</th>
-                <th>Check Out</th>
+
+                <th>
+                  Check In /
+                  <br />
+                  Reservation Date
+                </th>
+
+                <th>
+                  Check Out /
+                  <br />
+                  Reservation Time
+                </th>
+
                 <th>Status</th>
                 <th>Update Status</th>
                 <th>Action</th>
@@ -228,8 +317,7 @@ const BookingsTable = () => {
 
                   </td>
 
-
-                  {/* Room */}
+                  {/* Booking Type */}
 
                   <td>
 
@@ -239,53 +327,46 @@ const BookingsTable = () => {
 
                   </td>
 
-
                   {/* Guests */}
 
                   <td>
                     {booking.guests}
                   </td>
 
-
-                  {/* Check In */}
+                  {/* Check In / Reservation Date */}
 
                   <td>
 
-                    {booking.checkIn
-                      ? new Date(
+                    {isDiningBooking(booking)
+                      ? formatDate(
+                          booking.reservationDate ||
                           booking.checkIn
-                        ).toLocaleDateString(
-                          "en-IN",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          }
                         )
-                      : "—"}
+                      : formatDate(booking.checkIn)}
 
                   </td>
 
-
-                  {/* Check Out */}
+                  {/* Check Out / Reservation Time */}
 
                   <td>
 
-                    {booking.checkOut
-                      ? new Date(
-                          booking.checkOut
-                        ).toLocaleDateString(
-                          "en-IN",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          }
-                        )
-                      : "—"}
+                    {isDiningBooking(booking) ? (
+
+                      <strong className="room-text">
+
+                        {formatTime(
+                          booking.reservationTime
+                        )}
+
+                      </strong>
+
+                    ) : (
+
+                      formatDate(booking.checkOut)
+
+                    )}
 
                   </td>
-
 
                   {/* Status */}
 
@@ -301,7 +382,6 @@ const BookingsTable = () => {
                     </span>
 
                   </td>
-
 
                   {/* Update Status */}
 
@@ -347,7 +427,6 @@ const BookingsTable = () => {
                     </select>
 
                   </td>
-
 
                   {/* Delete */}
 

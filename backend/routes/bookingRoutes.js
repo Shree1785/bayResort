@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const router = express.Router();
@@ -7,6 +8,7 @@ const {
   getAllBookings,
   updateBookingStatus,
   deleteBooking,
+  getBookedDiningSlots,
 } = require("../controllers/bookingController");
 
 const protect = require("../middleware/authMiddleware");
@@ -19,6 +21,15 @@ const protect = require("../middleware/authMiddleware");
 
 router.post("/", createBooking);
 
+// =====================================================
+// GET BOOKED DINING TIME SLOTS
+// Public route
+// =====================================================
+
+router.get(
+  "/dining-slots",
+  getBookedDiningSlots
+);
 
 // =====================================================
 // ADMIN BOOKING ROUTES
@@ -26,27 +37,27 @@ router.post("/", createBooking);
 // =====================================================
 
 // Get All Bookings
+
 router.get(
   "/",
   protect,
   getAllBookings
 );
 
-
 // Update Booking Status
+
 router.put(
   "/:id",
   protect,
   updateBookingStatus
 );
 
-
 // Delete Booking
+
 router.delete(
   "/:id",
   protect,
   deleteBooking
 );
-
 
 module.exports = router;

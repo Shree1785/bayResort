@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const roomSchema = new mongoose.Schema(
@@ -21,6 +22,17 @@ const roomSchema = new mongoose.Schema(
     capacity: {
       type: Number,
       required: true,
+    },
+
+    totalRooms: {
+      type: Number,
+      required: true,
+      default: 1,
+      min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: "Total rooms must be a whole number",
+      },
     },
 
     description: {
