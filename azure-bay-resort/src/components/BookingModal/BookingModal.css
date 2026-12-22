@@ -16,7 +16,6 @@
     overflow-y: auto;
 }
 
-
 /* ===========================
    BOOKING MODAL
 =========================== */
@@ -24,17 +23,17 @@
 .booking-modal {
     position: relative;
     width: 100%;
-    max-width: 600px;
+    max-width: 650px;
     max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
     background: #ffffff;
     border-radius: 18px;
-    padding: 20px 26px;
+    padding: 20px 28px;
     box-sizing: border-box;
     overflow-y: auto;
     overscroll-behavior: contain;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
-    animation: modalFade .35s ease;
+    animation: modalFade .3s ease;
     scrollbar-width: thin;
     scrollbar-color: #D4AF37 #F5F5F5;
 }
@@ -42,7 +41,7 @@
 @keyframes modalFade {
     from {
         opacity: 0;
-        transform: translateY(20px) scale(.97);
+        transform: translateY(15px) scale(.98);
     }
 
     to {
@@ -50,7 +49,6 @@
         transform: translateY(0) scale(1);
     }
 }
-
 
 /* ===========================
    MODAL SCROLLBAR
@@ -69,7 +67,6 @@
     border-radius: 10px;
 }
 
-
 /* ===========================
    CLOSE BUTTON
 =========================== */
@@ -78,8 +75,8 @@
     position: absolute;
     top: 12px;
     right: 12px;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -104,7 +101,6 @@
     cursor: not-allowed;
 }
 
-
 /* ===========================
    MODAL HEADING
 =========================== */
@@ -113,9 +109,9 @@
     text-align: center;
     color: #081C3A;
     font-family: "Playfair Display", serif;
-    font-size: 28px;
+    font-size: 30px;
     line-height: 1.2;
-    margin: 0 28px 6px;
+    margin: 0 30px 5px;
 }
 
 .booking-modal > p {
@@ -123,9 +119,8 @@
     color: #666666;
     font-size: 12px;
     line-height: 1.4;
-    margin: 0 0 12px;
+    margin: 0 0 10px;
 }
-
 
 /* ===========================
    BOOKING SUMMARY
@@ -138,7 +133,7 @@
 .booking-modal .booking-summary h3 {
     color: #081C3A;
     font-size: 15px;
-    margin: 0 0 6px;
+    margin: 0 0 5px;
 }
 
 .booking-modal .summary-card {
@@ -150,7 +145,7 @@
 
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 10px;
+    column-gap: 14px;
     row-gap: 4px;
 }
 
@@ -158,7 +153,8 @@
     grid-column: 1 / -1;
     color: #081C3A;
     font-size: 17px;
-    margin: 0 0 4px;
+    line-height: 1.3;
+    margin: 0 0 3px;
 }
 
 .booking-modal .summary-card p {
@@ -169,7 +165,6 @@
     margin: 0;
 }
 
-
 /* ===========================
    BOOKING FORM
 =========================== */
@@ -178,6 +173,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    margin: 0;
 }
 
 .booking-modal .booking-form input,
@@ -220,7 +216,6 @@
     resize: vertical;
 }
 
-
 /* ===========================
    DATE AND TIME ROW
 =========================== */
@@ -229,6 +224,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px;
+    align-items: start;
 }
 
 .booking-modal .booking-field {
@@ -242,9 +238,9 @@
     font-size: 12px;
     font-weight: 600;
     color: #081C3A;
+    line-height: 1.3;
     margin: 0;
 }
-
 
 /* ===========================
    REACT DATEPICKER
@@ -272,7 +268,6 @@
     cursor: pointer;
 }
 
-
 /* ===========================
    CALENDAR PORTAL
 =========================== */
@@ -286,13 +281,13 @@
     z-index: 10001 !important;
 }
 
-
 /* ===========================
    TIME SLOT DROPDOWN
 =========================== */
 
 .booking-modal .booking-time-select {
     width: 100%;
+    min-width: 0;
     font-size: 13px;
     font-family: inherit;
 }
@@ -326,6 +321,7 @@
 
 .booking-modal .booking-time-select__dropdown-indicator {
     color: #D4AF37;
+    padding: 7px;
 }
 
 .booking-modal .booking-time-select__indicator-separator {
@@ -336,28 +332,38 @@
     padding: 0 !important;
     border: none !important;
     box-shadow: none !important;
+    background: transparent !important;
 }
-
 
 /* ===========================
    DROPDOWN MENU
 =========================== */
+
+.booking-time-select__menu-portal {
+    z-index: 10002 !important;
+}
 
 .booking-time-select__menu {
     background: #081C3A !important;
     border: 1px solid #D4AF37 !important;
     border-radius: 10px !important;
     overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25) !important;
 }
 
 .booking-time-select__menu-list {
     padding: 5px !important;
     scrollbar-width: thin;
     scrollbar-color: #D4AF37 #081C3A;
+    overscroll-behavior: contain;
 }
 
 .booking-time-select__menu-list::-webkit-scrollbar {
     width: 5px;
+}
+
+.booking-time-select__menu-list::-webkit-scrollbar-track {
+    background: #081C3A;
 }
 
 .booking-time-select__menu-list::-webkit-scrollbar-thumb {
@@ -365,11 +371,17 @@
     border-radius: 10px;
 }
 
+.booking-time-select__group {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+}
+
 .booking-time-select__group-heading {
     color: #D4AF37 !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     letter-spacing: 1px;
+    margin-bottom: 5px !important;
 }
 
 .booking-time-select__option {
@@ -377,8 +389,10 @@
     color: #ffffff !important;
     border-radius: 6px;
     font-size: 12px !important;
+    line-height: 1.4;
     padding: 9px 10px !important;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     cursor: pointer !important;
 }
 
@@ -391,7 +405,6 @@
     background: #D4AF37 !important;
     color: #081C3A !important;
 }
-
 
 /* ===========================
    UNAVAILABLE TIME SLOTS
@@ -408,7 +421,6 @@
 .booking-time-select__menu-notice {
     color: #ffffff !important;
 }
-
 
 /* ===========================
    AVAILABILITY MESSAGE
@@ -429,7 +441,6 @@
     color: #DC2626;
 }
 
-
 /* ===========================
    CONFIRM BUTTON
 =========================== */
@@ -448,6 +459,7 @@
     transition: .3s;
     flex-shrink: 0;
     margin: 2px 0 0;
+    min-height: 40px;
 }
 
 .booking-modal .confirm-btn:hover {
@@ -462,7 +474,6 @@
     transform: none;
 }
 
-
 /* ===========================
    SWEETALERT POPUP
 =========================== */
@@ -470,7 +481,6 @@
 .swal2-container {
     z-index: 20000 !important;
 }
-
 
 /* ===========================
    SMALL LAPTOP SCREENS
@@ -487,7 +497,7 @@
     }
 
     .booking-modal > p {
-        margin-bottom: 9px;
+        margin-bottom: 8px;
     }
 
     .booking-modal .booking-summary {
@@ -514,6 +524,46 @@
     }
 }
 
+/* ===========================
+   SHORT DESKTOP SCREENS
+=========================== */
+
+@media (max-height: 700px) and (min-width: 577px) {
+
+    .booking-modal {
+        padding: 12px 22px;
+    }
+
+    .booking-modal h2 {
+        font-size: 24px;
+    }
+
+    .booking-modal > p {
+        margin-bottom: 6px;
+    }
+
+    .booking-modal .booking-summary {
+        margin-bottom: 6px;
+    }
+
+    .booking-modal .summary-card {
+        padding: 6px 12px;
+        row-gap: 3px;
+    }
+
+    .booking-modal .summary-card h4 {
+        font-size: 15px;
+    }
+
+    .booking-modal .booking-form {
+        gap: 6px;
+    }
+
+    .booking-modal .booking-form textarea {
+        min-height: 40px;
+        height: 40px;
+    }
+}
 
 /* ===========================
    MOBILE RESPONSIVE
@@ -568,5 +618,21 @@
 
     .booking-modal h2 {
         font-size: 22px;
+    }
+}
+
+/* ===========================
+   REDUCED MOTION
+=========================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .booking-modal {
+        animation: none;
+    }
+
+    .booking-modal .close-btn,
+    .booking-modal .confirm-btn {
+        transition: none;
     }
 }
