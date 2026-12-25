@@ -1,4 +1,3 @@
-
 import "./BookingModal.css";
 import "../BookingBar/BookingBar.css";
 
@@ -9,6 +8,12 @@ import Swal from "sweetalert2";
 import DatePicker from "react-datepicker";
 import Select from "react-select";
 import "react-datepicker/dist/react-datepicker.css";
+
+import PhoneInput, {
+  isValidPhoneNumber,
+} from "react-phone-number-input/max";
+
+import "react-phone-number-input/style.css";
 
 // =========================
 // ROOM DETAILS
@@ -52,8 +57,14 @@ const formatDate = (date) => {
   if (!date) return "";
 
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+
+  const month = String(
+    date.getMonth() + 1
+  ).padStart(2, "0");
+
+  const day = String(
+    date.getDate()
+  ).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 };
@@ -61,15 +72,40 @@ const formatDate = (date) => {
 const parseDate = (date) => {
   if (!date) return null;
 
-  const [year, month, day] = date.split("-").map(Number);
+  const [year, month, day] = date
+    .split("-")
+    .map(Number);
 
   return new Date(year, month - 1, day);
 };
 
 const getNextDate = (date) => {
   const nextDate = new Date(date);
+
   nextDate.setDate(nextDate.getDate() + 1);
+
   return nextDate;
+};
+
+const formatCurrency = (amount) => {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Number(amount));
+};
+
+const displayDate = (date) => {
+  if (!date) return "";
+
+  return parseDate(date).toLocaleDateString(
+    "en-GB",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }
+  );
 };
 
 // =========================
@@ -111,42 +147,79 @@ const timeOptions = [
 ];
 
 // =========================
-// BOOKING MODAL
+// INITIAL BOOKING STATE
 // =========================
 
-const BookingModal = ({ isOpen, onClose, roomType }) => {
-
-  const initialState = {
+const createInitialState = (
+  roomType,
+  bookingDetails
+) => {
+  return {
     name: "",
     email: "",
     phone: "",
-    roomType: roomType || "Deluxe Ocean Room",
-    checkIn: "",
-    checkOut: "",
+
+    roomType:
+      bookingDetails?.roomType ||
+      roomType ||
+      "Deluxe Ocean Room",
+
+    checkIn: bookingDetails?.checkIn || "",
+
+    checkOut: bookingDetails?.checkOut || "",
+
     reservationDate: "",
+
     reservationTime: "",
-    guests: 1,
+
+    guests: Number(
+      bookingDetails?.guests ?? 1
+    ),
+
     specialRequest: "",
   };
+};
 
-  const [booking, setBooking] = useState(initialState);
+// =========================
+// BOOKING MODAL
+// =========================
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const BookingModal = ({
+  isOpen,
+  onClose,
+  roomType,
+  bookingDetails = null,
+}) => {
+  const [booking, setBooking] = useState(() =>
+    createInitialState(roomType, bookingDetails)
+  );
 
-  const [bookedTimes, setBookedTimes] = useState([]);
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
 
-  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+  const [bookedTimes, setBookedTimes] =
+    useState([]);
 
-  const [slotsError, setSlotsError] = useState("");
+  const [isLoadingSlots, setIsLoadingSlots] =
+    useState(false);
 
-  const [loadedDate, setLoadedDate] = useState("");
+  const [slotsError, setSlotsError] =
+    useState("");
+
+  const [loadedDate, setLoadedDate] =
+    useState("");
 
   const slotRequestRef = useRef(0);
 
   const isDiningReservation =
     booking.roomType === "Dining Reservation";
 
+  const isAvailabilityBooking =
+    Boolean(bookingDetails?.roomId) &&
+    !isDiningReservation;
+
   const today = new Date();
+
   today.setHours(0, 0, 0, 0);
 
   const diningToday = parseDate(
@@ -156,55 +229,48 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   );
 
   // =========================
-  // RESET FORM
+  // RESET AND PREFILL FORM
   // =========================
 
   useEffect(() => {
-
     if (isOpen) {
-
-      setBooking({
-        name: "",
-        email: "",
-        phone: "",
-        roomType: roomType || "Deluxe Ocean Room",
-        checkIn: "",
-        checkOut: "",
-        reservationDate: "",
-        reservationTime: "",
-        guests: 1,
-        specialRequest: "",
-      });
+      setBooking(
+        createInitialState(
+          roomType,
+          bookingDetails
+        )
+      );
 
       setBookedTimes([]);
-      setLoadedDate("");
-      setSlotsError("");
-      setIsLoadingSlots(false);
 
+      setLoadedDate("");
+
+      setSlotsError("");
+
+      setIsLoadingSlots(false);
     }
 
     return () => {
       slotRequestRef.current += 1;
     };
-
-  }, [isOpen, roomType]);
+  }, [isOpen, roomType, bookingDetails]);
 
   // =========================
   // PREVENT BACKGROUND SCROLL
   // =========================
 
   useEffect(() => {
-
     if (!isOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow =
+      document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow =
+        previousOverflow;
     };
-
   }, [isOpen]);
 
   // =========================
@@ -212,85 +278,90 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   // =========================
 
   const fetchBookedSlots = async (date) => {
-
     if (!date) return;
 
-    const requestId = ++slotRequestRef.current;
+    const requestId =
+      ++slotRequestRef.current;
 
     setIsLoadingSlots(true);
+
     setSlotsError("");
 
     try {
-
       const response = await axios.get(
         "http://localhost:5000/api/booking/dining-slots",
         {
           params: {
             date: date,
           },
+
           timeout: 10000,
         }
       );
 
-      if (requestId !== slotRequestRef.current) {
+      if (
+        requestId !== slotRequestRef.current
+      ) {
         return;
       }
 
       if (
         !response.data.success ||
-        !Array.isArray(response.data.bookedTimes)
+        !Array.isArray(
+          response.data.bookedTimes
+        )
       ) {
-        throw new Error("Invalid availability response");
+        throw new Error(
+          "Invalid availability response"
+        );
       }
 
-      const reservedTimes = response.data.bookedTimes;
+      const reservedTimes =
+        response.data.bookedTimes;
 
       setBookedTimes(reservedTimes);
+
       setLoadedDate(date);
 
-      // Clear selected time if another customer
-      // has already reserved it.
-
       setBooking((prev) => {
-
         if (
           prev.reservationDate === date &&
-          reservedTimes.includes(prev.reservationTime)
+          reservedTimes.includes(
+            prev.reservationTime
+          )
         ) {
-
           return {
             ...prev,
             reservationTime: "",
           };
-
         }
 
         return prev;
-
       });
-
     } catch (error) {
-
-      if (requestId !== slotRequestRef.current) {
+      if (
+        requestId !== slotRequestRef.current
+      ) {
         return;
       }
 
-      console.error("Error fetching dining slots:", error);
+      console.error(
+        "Error fetching dining slots:",
+        error
+      );
 
       setLoadedDate("");
 
       setSlotsError(
         "Unable to check availability. Please try again."
       );
-
     } finally {
-
-      if (requestId === slotRequestRef.current) {
+      if (
+        requestId === slotRequestRef.current
+      ) {
         setIsLoadingSlots(false);
       }
-
     }
-
   };
 
   // =========================
@@ -298,7 +369,6 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   // =========================
 
   useEffect(() => {
-
     if (
       !isOpen ||
       !isDiningReservation ||
@@ -307,12 +377,13 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
       return;
     }
 
-    fetchBookedSlots(booking.reservationDate);
+    fetchBookedSlots(
+      booking.reservationDate
+    );
 
     return () => {
       slotRequestRef.current += 1;
     };
-
   }, [
     isOpen,
     isDiningReservation,
@@ -324,14 +395,38 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   // =========================
 
   const handleChange = (e) => {
-
     const { name, value } = e.target;
+
+    if (
+      isAvailabilityBooking &&
+      [
+        "roomType",
+        "checkIn",
+        "checkOut",
+        "guests",
+        "adults",
+        "children",
+        "rooms",
+      ].includes(name)
+    ) {
+      return;
+    }
 
     setBooking((prev) => ({
       ...prev,
       [name]: value,
     }));
+  };
 
+  // =========================
+  // INTERNATIONAL PHONE INPUT
+  // =========================
+
+  const handlePhoneChange = (value) => {
+    setBooking((prev) => ({
+      ...prev,
+      phone: value || "",
+    }));
   };
 
   // =========================
@@ -339,28 +434,37 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   // =========================
 
   const handleReservationDate = (date) => {
-
     const selectedDate = formatDate(date);
 
-    if (selectedDate === booking.reservationDate) {
+    if (
+      selectedDate === booking.reservationDate
+    ) {
       return;
     }
 
     slotRequestRef.current += 1;
 
     setBookedTimes([]);
+
     setLoadedDate("");
+
     setSlotsError("");
-    setIsLoadingSlots(Boolean(selectedDate));
+
+    setIsLoadingSlots(
+      Boolean(selectedDate)
+    );
 
     setBooking((prev) => ({
       ...prev,
+
       reservationDate: selectedDate,
+
       reservationTime: "",
+
       checkIn: selectedDate,
+
       checkOut: selectedDate,
     }));
-
   };
 
   // =========================
@@ -368,6 +472,7 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   // =========================
 
   const handleCheckIn = (date) => {
+    if (isAvailabilityBooking) return;
 
     const selectedDate = formatDate(date);
 
@@ -378,13 +483,15 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
 
       checkOut:
         selectedDate &&
-        (!prev.checkOut || prev.checkOut <= selectedDate)
+        (
+          !prev.checkOut ||
+          prev.checkOut <= selectedDate
+        )
           ? formatDate(getNextDate(date))
           : selectedDate
             ? prev.checkOut
             : "",
     }));
-
   };
 
   // =========================
@@ -392,70 +499,110 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
   // =========================
 
   const isPastTime = (time) => {
-
-    if (!booking.reservationDate) return true;
+    if (!booking.reservationDate) {
+      return true;
+    }
 
     const selectedDateTime = new Date(
       `${booking.reservationDate}T${time}:00+05:30`
     );
 
     return selectedDateTime <= new Date();
-
   };
 
   // =========================
   // GROUPED DINING TIMINGS
   // =========================
 
-  const availableTimeOptions = timeOptions.map((group) => ({
+  const availableTimeOptions =
+    timeOptions.map((group) => ({
+      ...group,
 
-    ...group,
+      options: group.options.map((option) => {
+        const alreadyBooked =
+          bookedTimes.includes(option.value);
 
-    options: group.options.map((option) => {
+        const pastTime =
+          isPastTime(option.value);
 
-      const alreadyBooked = bookedTimes.includes(option.value);
+        return {
+          ...option,
 
-      const pastTime = isPastTime(option.value);
+          alreadyBooked,
 
-      return {
+          isDisabled:
+            alreadyBooked ||
+            pastTime ||
+            isLoadingSlots ||
+            Boolean(slotsError) ||
+            loadedDate !==
+              booking.reservationDate,
 
-        ...option,
-
-        alreadyBooked,
-
-        isDisabled:
-          alreadyBooked ||
-          pastTime ||
-          isLoadingSlots ||
-          Boolean(slotsError) ||
-          loadedDate !== booking.reservationDate,
-
-        label: alreadyBooked
-          ? `${option.label} - Already Booked`
-          : pastTime
-            ? `${option.label} - Unavailable`
-            : option.label,
-
-      };
-
-    }),
-
-  }));
+          label: alreadyBooked
+            ? `${option.label} - Already Booked`
+            : pastTime
+              ? `${option.label} - Unavailable`
+              : option.label,
+        };
+      }),
+    }));
 
   // =========================
   // HANDLE SUBMIT
   // =========================
 
   const handleSubmit = async (e) => {
-
     e.preventDefault();
 
     if (isSubmitting) return;
 
+    // =========================
+    // INTERNATIONAL PHONE VALIDATION
+    // =========================
+
+    if (
+      !booking.phone ||
+      !isValidPhoneNumber(booking.phone)
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "Invalid Phone Number",
+        text: "Please select your country and enter a valid phone number.",
+        confirmButtonColor: "#D4AF37",
+      });
+
+      return;
+    }
+
+    // =========================
+    // GUEST VALIDATION
+    // =========================
+
+    const guestCount = Number(booking.guests);
+
+    if (
+      !Number.isInteger(guestCount) ||
+      guestCount < 1
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "Invalid Guest Selection",
+        text: "Please enter a valid number of guests.",
+        confirmButtonColor: "#D4AF37",
+      });
+
+      return;
+    }
+
+    // =========================
+    // DINING VALIDATION
+    // =========================
+
     if (isDiningReservation) {
-
-      if (!booking.reservationDate || !booking.reservationTime) {
-
+      if (
+        !booking.reservationDate ||
+        !booking.reservationTime
+      ) {
         Swal.fire({
           icon: "warning",
           title: "Select Date and Time",
@@ -464,11 +611,11 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
         });
 
         return;
-
       }
 
-      if (isPastTime(booking.reservationTime)) {
-
+      if (
+        isPastTime(booking.reservationTime)
+      ) {
         Swal.fire({
           icon: "warning",
           title: "Invalid Reservation Time",
@@ -477,15 +624,14 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
         });
 
         return;
-
       }
 
       if (
         isLoadingSlots ||
         slotsError ||
-        loadedDate !== booking.reservationDate
+        loadedDate !==
+          booking.reservationDate
       ) {
-
         Swal.fire({
           icon: "warning",
           title: "Availability Not Verified",
@@ -494,11 +640,13 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
         });
 
         return;
-
       }
 
-      if (bookedTimes.includes(booking.reservationTime)) {
-
+      if (
+        bookedTimes.includes(
+          booking.reservationTime
+        )
+      ) {
         Swal.fire({
           icon: "warning",
           title: "Time Slot Already Booked!",
@@ -507,10 +655,11 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
         });
 
         return;
-
       }
-
     } else {
+      // =========================
+      // ROOM BOOKING VALIDATION
+      // =========================
 
       if (
         !booking.checkIn ||
@@ -518,7 +667,6 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
         booking.checkIn < formatDate(today) ||
         booking.checkOut <= booking.checkIn
       ) {
-
         Swal.fire({
           icon: "warning",
           title: "Invalid Dates",
@@ -527,25 +675,82 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
         });
 
         return;
-
       }
-
     }
 
     setIsSubmitting(true);
 
     try {
+      // =========================
+      // PREPARE BOOKING DATA
+      // =========================
+
+      let bookingData = {
+        ...booking,
+
+        phone: booking.phone,
+
+        guests: guestCount,
+      };
+
+      // Booking from availability results
+
+      if (isAvailabilityBooking) {
+        bookingData = {
+          ...bookingData,
+
+          roomId: bookingDetails.roomId,
+
+          roomType: bookingDetails.roomType,
+
+          checkIn: bookingDetails.checkIn,
+
+          checkOut: bookingDetails.checkOut,
+
+          adults: Number(
+            bookingDetails.adults
+          ),
+
+          children: Number(
+            bookingDetails.children
+          ),
+
+          rooms: Number(
+            bookingDetails.rooms
+          ),
+
+          guests: Number(
+            bookingDetails.guests
+          ),
+        };
+      } else if (!isDiningReservation) {
+        // Normal booking from navbar
+
+        bookingData = {
+          ...bookingData,
+
+          adults: guestCount,
+
+          children: 0,
+
+          rooms: 1,
+        };
+      }
+
+      // =========================
+      // SEND BOOKING TO BACKEND
+      // =========================
 
       const response = await axios.post(
         "http://localhost:5000/api/booking",
-        {
-          ...booking,
-          guests: Number(booking.guests),
-        }
+        bookingData
       );
 
-      await Swal.fire({
+      // =========================
+      // SUCCESS MESSAGE
+      // =========================
 
+      await Swal.fire({
         icon: "success",
 
         title: isDiningReservation
@@ -553,9 +758,15 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
           : "Booking Request Received!",
 
         html: `
-          <p>Thank you for choosing <b>Azure Bay Resort</b>.</p>
+          <p>
+            Thank you for choosing
+            <b>Azure Bay Resort</b>.
+          </p>
 
-          <p>Your request has been received successfully.</p>
+          <p>
+            Your request has been received
+            successfully.
+          </p>
 
           ${
             response.data.emailsSent === true
@@ -563,74 +774,103 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
               : ""
           }
 
-          <p>We look forward to welcoming you!</p>
+          <p>
+            We look forward to welcoming you!
+          </p>
         `,
 
         confirmButtonText: "Done",
-        confirmButtonColor: "#D4AF37",
 
+        confirmButtonColor: "#D4AF37",
       });
 
-      setBooking(initialState);
+      setBooking(
+        createInitialState(
+          roomType,
+          bookingDetails
+        )
+      );
 
       setBookedTimes([]);
+
       setLoadedDate("");
 
       onClose();
-
     } catch (error) {
-
       console.error(error);
 
-      // Another customer may have booked the same
-      // time before this request reached the server.
+      // =========================
+      // DINING BOOKING CONFLICT
+      // =========================
 
       if (
         isDiningReservation &&
         error.response?.status === 409
       ) {
-
         setBooking((prev) => ({
           ...prev,
           reservationTime: "",
         }));
 
-        await fetchBookedSlots(booking.reservationDate);
+        await fetchBookedSlots(
+          booking.reservationDate
+        );
 
         await Swal.fire({
           icon: "warning",
+
           title: "Time Slot Already Booked!",
+
           text:
             error.response?.data?.message ||
             "Another customer has reserved this timing. Please select another time.",
+
+          confirmButtonColor: "#D4AF37",
+        });
+      } else if (
+        !isDiningReservation &&
+        error.response?.status === 409
+      ) {
+        // =========================
+        // ROOM BOOKING CONFLICT
+        // =========================
+
+        await Swal.fire({
+          icon: "warning",
+
+          title: "Room No Longer Available",
+
+          text:
+            error.response?.data?.message ||
+            "The selected room is no longer available. Please check availability again.",
+
           confirmButtonColor: "#D4AF37",
         });
 
+        if (isAvailabilityBooking) {
+          onClose();
+        }
       } else {
-
-        Swal.fire({
+        await Swal.fire({
           icon: "error",
+
           title: "Booking Failed",
+
           text:
             error.response?.data?.message ||
             "Something went wrong. Please try again.",
+
           confirmButtonColor: "#D4AF37",
         });
-
       }
-
     } finally {
-
       setIsSubmitting(false);
-
     }
-
   };
 
   if (!isOpen) return null;
 
   return (
-
     <div className="booking-overlay">
 
       <div
@@ -686,13 +926,112 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
 
             <h4>{booking.roomType}</h4>
 
-            <p>💰 {roomDetails[booking.roomType]?.price}</p>
+            {isAvailabilityBooking ? (
 
-            <p>👥 {roomDetails[booking.roomType]?.guests}</p>
+              <>
 
-            <p>⭐ {roomDetails[booking.roomType]?.feature1}</p>
+                <p>
+                  💰{" "}
+                  {formatCurrency(
+                    bookingDetails.pricePerNight
+                  )}{" "}
+                  / Night / Room
+                </p>
 
-            <p>🍽 {roomDetails[booking.roomType]?.feature2}</p>
+                <p>
+                  👥 {bookingDetails.guests} Guests
+                </p>
+
+                <p>
+                  🛏 {bookingDetails.rooms}{" "}
+                  {Number(bookingDetails.rooms) === 1
+                    ? "Room"
+                    : "Rooms"}
+                </p>
+
+                <p>
+                  🌙 {bookingDetails.totalNights}{" "}
+                  {Number(
+                    bookingDetails.totalNights
+                  ) === 1
+                    ? "Night"
+                    : "Nights"}
+                </p>
+
+                <p>
+                  ⭐{" "}
+                  {
+                    roomDetails[booking.roomType]
+                      ?.feature1
+                  }
+                </p>
+
+                <p>
+                  🍽{" "}
+                  {
+                    roomDetails[booking.roomType]
+                      ?.feature2
+                  }
+                </p>
+
+                <p
+                  style={{
+                    gridColumn: "1 / -1",
+                    color: "#D4AF37",
+                    fontSize: "18px",
+                    fontWeight: "700",
+                    paddingTop: "10px",
+                    borderTop:
+                      "1px solid rgba(212,175,55,0.3)",
+                  }}
+                >
+                  Total Stay Amount:{" "}
+                  {formatCurrency(
+                    bookingDetails.totalAmount
+                  )}
+                </p>
+
+              </>
+
+            ) : (
+
+              <>
+
+                <p>
+                  💰{" "}
+                  {
+                    roomDetails[booking.roomType]
+                      ?.price
+                  }
+                </p>
+
+                <p>
+                  👥{" "}
+                  {
+                    roomDetails[booking.roomType]
+                      ?.guests
+                  }
+                </p>
+
+                <p>
+                  ⭐{" "}
+                  {
+                    roomDetails[booking.roomType]
+                      ?.feature1
+                  }
+                </p>
+
+                <p>
+                  🍽{" "}
+                  {
+                    roomDetails[booking.roomType]
+                      ?.feature2
+                  }
+                </p>
+
+              </>
+
+            )}
 
           </div>
 
@@ -705,6 +1044,8 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
           onSubmit={handleSubmit}
         >
 
+          {/* FULL NAME */}
+
           <input
             type="text"
             name="name"
@@ -715,6 +1056,8 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
             disabled={isSubmitting}
             required
           />
+
+          {/* EMAIL ADDRESS */}
 
           <input
             type="email"
@@ -727,16 +1070,24 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
             required
           />
 
-          <input
-            type="tel"
+          {/* INTERNATIONAL PHONE NUMBER */}
+
+          <PhoneInput
+            className="international-phone-input"
+            defaultCountry="IN"
+            international
+            countryCallingCodeEditable={false}
             name="phone"
             placeholder="Phone Number"
             aria-label="Phone Number"
-            value={booking.phone}
-            onChange={handleChange}
+            value={booking.phone || undefined}
+            onChange={handlePhoneChange}
             disabled={isSubmitting}
+            autoComplete="tel"
             required
           />
+
+          {/* RESERVATION TYPE */}
 
           <input
             type="text"
@@ -761,7 +1112,9 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
 
                 <DatePicker
                   id="reservation-date"
-                  selected={parseDate(booking.reservationDate)}
+                  selected={parseDate(
+                    booking.reservationDate
+                  )}
                   onChange={handleReservationDate}
                   minDate={diningToday}
                   dateFormat="dd MMM yyyy"
@@ -793,23 +1146,30 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
 
                   value={
                     availableTimeOptions
-                      .flatMap((group) => group.options)
+                      .flatMap(
+                        (group) => group.options
+                      )
                       .find(
                         (option) =>
-                          option.value === booking.reservationTime
+                          option.value ===
+                          booking.reservationTime
                       ) || null
                   }
 
                   onChange={(option) =>
                     setBooking((prev) => ({
                       ...prev,
-                      reservationTime: option?.value || "",
+
+                      reservationTime:
+                        option?.value || "",
                     }))
                   }
 
                   onMenuOpen={() => {
                     if (booking.reservationDate) {
-                      fetchBookedSlots(booking.reservationDate);
+                      fetchBookedSlots(
+                        booking.reservationDate
+                      );
                     }
                   }}
 
@@ -871,11 +1231,13 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
                     option: (base, state) => ({
                       ...base,
 
-                      backgroundColor: state.isSelected
-                        ? "#D4AF37"
-                        : state.isFocused && !state.isDisabled
-                          ? "rgba(212,175,55,.2)"
-                          : "#081C3A",
+                      backgroundColor:
+                        state.isSelected
+                          ? "#D4AF37"
+                          : state.isFocused &&
+                              !state.isDisabled
+                            ? "rgba(212,175,55,.2)"
+                            : "#081C3A",
 
                       color: state.data.alreadyBooked
                         ? "#FCA5A5"
@@ -891,9 +1253,10 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
                         ? "not-allowed"
                         : "pointer",
 
-                      textDecoration: state.data.alreadyBooked
-                        ? "line-through"
-                        : "none",
+                      textDecoration:
+                        state.data.alreadyBooked
+                          ? "line-through"
+                          : "none",
 
                       borderRadius: "6px",
 
@@ -906,7 +1269,8 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
                       ...base,
                       padding: "6px",
                       scrollbarWidth: "thin",
-                      scrollbarColor: "#D4AF37 #081C3A",
+                      scrollbarColor:
+                        "#D4AF37 #081C3A",
                     }),
 
                     menuPortal: (base) => ({
@@ -933,10 +1297,18 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
 
                     <button
                       type="button"
+
                       onClick={() =>
-                        fetchBookedSlots(booking.reservationDate)
+                        fetchBookedSlots(
+                          booking.reservationDate
+                        )
                       }
-                      disabled={isLoadingSlots || isSubmitting}
+
+                      disabled={
+                        isLoadingSlots ||
+                        isSubmitting
+                      }
+
                       style={{
                         background: "transparent",
                         border: "none",
@@ -969,21 +1341,38 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
                   Check In
                 </label>
 
-                <DatePicker
-                  id="room-check-in"
-                  selected={parseDate(booking.checkIn)}
-                  onChange={handleCheckIn}
-                  minDate={today}
-                  dateFormat="dd MMM yyyy"
-                  placeholderText="Check In"
-                  calendarClassName="resort-calendar"
-                  popperClassName="resort-calendar-popper"
-                  portalId="booking-calendar-portal"
-                  showIcon
-                  toggleCalendarOnIconClick
-                  disabled={isSubmitting}
-                  required
-                />
+                {isAvailabilityBooking ? (
+
+                  <input
+                    id="room-check-in"
+                    type="text"
+                    value={displayDate(
+                      booking.checkIn
+                    )}
+                    readOnly
+                  />
+
+                ) : (
+
+                  <DatePicker
+                    id="room-check-in"
+                    selected={parseDate(
+                      booking.checkIn
+                    )}
+                    onChange={handleCheckIn}
+                    minDate={today}
+                    dateFormat="dd MMM yyyy"
+                    placeholderText="Check In"
+                    calendarClassName="resort-calendar"
+                    popperClassName="resort-calendar-popper"
+                    portalId="booking-calendar-portal"
+                    showIcon
+                    toggleCalendarOnIconClick
+                    disabled={isSubmitting}
+                    required
+                  />
+
+                )}
 
               </div>
 
@@ -993,31 +1382,59 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
                   Check Out
                 </label>
 
-                <DatePicker
-                  id="room-check-out"
-                  selected={parseDate(booking.checkOut)}
+                {isAvailabilityBooking ? (
 
-                  onChange={(date) =>
-                    setBooking((prev) => ({
-                      ...prev,
-                      checkOut: formatDate(date),
-                    }))
-                  }
+                  <input
+                    id="room-check-out"
+                    type="text"
+                    value={displayDate(
+                      booking.checkOut
+                    )}
+                    readOnly
+                  />
 
-                  minDate={getNextDate(
-                    parseDate(booking.checkIn) || today
-                  )}
+                ) : (
 
-                  dateFormat="dd MMM yyyy"
-                  placeholderText="Check Out"
-                  calendarClassName="resort-calendar"
-                  popperClassName="resort-calendar-popper"
-                  portalId="booking-calendar-portal"
-                  showIcon
-                  toggleCalendarOnIconClick
-                  disabled={isSubmitting}
-                  required
-                />
+                  <DatePicker
+                    id="room-check-out"
+
+                    selected={parseDate(
+                      booking.checkOut
+                    )}
+
+                    onChange={(date) =>
+                      setBooking((prev) => ({
+                        ...prev,
+
+                        checkOut: formatDate(date),
+                      }))
+                    }
+
+                    minDate={getNextDate(
+                      parseDate(booking.checkIn) ||
+                        today
+                    )}
+
+                    dateFormat="dd MMM yyyy"
+
+                    placeholderText="Check Out"
+
+                    calendarClassName="resort-calendar"
+
+                    popperClassName="resort-calendar-popper"
+
+                    portalId="booking-calendar-portal"
+
+                    showIcon
+
+                    toggleCalendarOnIconClick
+
+                    disabled={isSubmitting}
+
+                    required
+                  />
+
+                )}
 
               </div>
 
@@ -1025,26 +1442,130 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
 
           )}
 
-          {/* GUESTS */}
+          {/* GUESTS AND ROOMS */}
 
-          <div className="booking-field">
+          {isAvailabilityBooking ? (
 
-            <label htmlFor="booking-guests">
-              Number of Guests
-            </label>
+            <>
 
-            <input
-              id="booking-guests"
-              type="number"
-              name="guests"
-              min="1"
-              value={booking.guests}
-              onChange={handleChange}
-              disabled={isSubmitting}
-              required
-            />
+              <div className="date-row">
 
-          </div>
+                <div className="booking-field">
+
+                  <label htmlFor="booking-adults">
+                    Adults
+                  </label>
+
+                  <input
+                    id="booking-adults"
+                    type="text"
+                    value={`${bookingDetails.adults} ${
+                      Number(bookingDetails.adults) === 1
+                        ? "Adult"
+                        : "Adults"
+                    }`}
+                    readOnly
+                  />
+
+                </div>
+
+                <div className="booking-field">
+
+                  <label htmlFor="booking-children">
+                    Children
+                  </label>
+
+                  <input
+                    id="booking-children"
+                    type="text"
+                    value={`${bookingDetails.children} ${
+                      Number(bookingDetails.children) === 1
+                        ? "Child"
+                        : "Children"
+                    }`}
+                    readOnly
+                  />
+
+                </div>
+
+              </div>
+
+              <div className="date-row">
+
+                <div className="booking-field">
+
+                  <label htmlFor="booking-rooms">
+                    Number of Rooms
+                  </label>
+
+                  <input
+                    id="booking-rooms"
+                    type="text"
+                    value={`${bookingDetails.rooms} ${
+                      Number(bookingDetails.rooms) === 1
+                        ? "Room"
+                        : "Rooms"
+                    }`}
+                    readOnly
+                  />
+
+                </div>
+
+                <div className="booking-field">
+
+                  <label htmlFor="booking-total-guests">
+                    Total Guests
+                  </label>
+
+                  <input
+                    id="booking-total-guests"
+                    type="number"
+                    value={booking.guests}
+                    readOnly
+                  />
+
+                </div>
+
+              </div>
+
+              <p
+                style={{
+                  color: "#B89628",
+                  fontSize: "12px",
+                  textAlign: "center",
+                  margin: "0",
+                }}
+              >
+                Your booking details are automatically
+                selected from the availability search.
+                To change them, please close this form
+                and search again.
+              </p>
+
+            </>
+
+          ) : (
+
+            <div className="booking-field">
+
+              <label htmlFor="booking-guests">
+                Number of Guests
+              </label>
+
+              <input
+                id="booking-guests"
+                type="number"
+                name="guests"
+                min="1"
+                value={booking.guests}
+                onChange={handleChange}
+                disabled={isSubmitting}
+                required
+              />
+
+            </div>
+
+          )}
 
           {/* SPECIAL REQUESTS */}
 
@@ -1061,8 +1582,11 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
           {/* SUBMIT BUTTON */}
 
           <button
+
             type="submit"
+
             className="confirm-btn"
+
             disabled={
               isSubmitting ||
               (
@@ -1072,12 +1596,18 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
                   Boolean(slotsError) ||
                   !booking.reservationDate ||
                   !booking.reservationTime ||
-                  loadedDate !== booking.reservationDate ||
-                  bookedTimes.includes(booking.reservationTime) ||
-                  isPastTime(booking.reservationTime)
+                  loadedDate !==
+                    booking.reservationDate ||
+                  bookedTimes.includes(
+                    booking.reservationTime
+                  ) ||
+                  isPastTime(
+                    booking.reservationTime
+                  )
                 )
               )
             }
+
           >
 
             {isSubmitting
@@ -1093,9 +1623,7 @@ const BookingModal = ({ isOpen, onClose, roomType }) => {
       </div>
 
     </div>
-
   );
-
 };
 
 export default BookingModal;

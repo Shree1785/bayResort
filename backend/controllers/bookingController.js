@@ -1,7 +1,10 @@
-
 const Booking = require("../models/Booking");
 const Room = require("../models/Room");
 const nodemailer = require("nodemailer");
+
+const {
+  parsePhoneNumberFromString,
+} = require("libphonenumber-js/max");
 
 const ACTIVE_STATUSES = [
   "Pending",
@@ -51,6 +54,50 @@ const createError = (message, status = 400) => {
   const error = new Error(message);
   error.status = status;
   return error;
+};
+
+// =====================================================
+// VALIDATE INTERNATIONAL PHONE NUMBER
+// =====================================================
+
+const validatePhoneNumber = (phone) => {
+  if (
+    typeof phone !== "string" ||
+    !phone.trim()
+  ) {
+    throw createError(
+      "Please enter your phone number"
+    );
+  }
+
+  const phoneNumber = phone.trim();
+
+  if (!phoneNumber.startsWith("+")) {
+    throw createError(
+      "Please include your country calling code"
+    );
+  }
+
+  const parsedPhone = parsePhoneNumberFromString(
+    phoneNumber,
+    {
+      extract: false,
+    }
+  );
+
+  if (
+    !parsedPhone ||
+    !parsedPhone.isValid() ||
+    parsedPhone.ext
+  ) {
+    throw createError(
+      "Please enter a valid international phone number"
+    );
+  }
+
+  // Return standard international E.164 format
+
+  return parsedPhone.number;
 };
 
 // =====================================================
@@ -578,6 +625,8 @@ const createBooking = async (req, res) => {
       );
     }
 
+    // Validate email address
+
     if (
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
         email.trim()
@@ -588,16 +637,12 @@ const createBooking = async (req, res) => {
       );
     }
 
-    const phoneDigits = phone.replace(/\D/g, "");
+    // =============================================
+    // VALIDATE INTERNATIONAL PHONE NUMBER
+    // =============================================
 
-    if (
-      phoneDigits.length < 10 ||
-      phoneDigits.length > 15
-    ) {
-      throw createError(
-        "Please enter a valid phone number"
-      );
-    }
+    const normalizedPhone =
+      validatePhoneNumber(phone);
 
     const isDining =
       roomType === "Dining Reservation";
@@ -642,7 +687,10 @@ const createBooking = async (req, res) => {
         return Booking.create({
           name: name.trim(),
           email: email.trim(),
-          phone: phone.trim(),
+
+          // Store international phone number
+
+          phone: normalizedPhone,
 
           roomType: "Dining Reservation",
 
@@ -763,7 +811,10 @@ const createBooking = async (req, res) => {
       return Booking.create({
         name: name.trim(),
         email: email.trim(),
-        phone: phone.trim(),
+
+        // Store international phone number
+
+        phone: normalizedPhone,
 
         roomId: room._id,
         roomType: room.roomName,

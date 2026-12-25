@@ -4,22 +4,10 @@ import Swal from "sweetalert2";
 import DatePicker from "react-datepicker";
 import Select from "react-select";
 
+import RoomGallery from "../RoomGallery/RoomGallery";
+
 import "react-datepicker/dist/react-datepicker.css";
 import "./BookingBar.css";
-
-/* ===========================
-      ORIGINAL ROOM IMAGES
-=========================== */
-
-import deluxeRoom from "../../assets/images/deluxe-room.jpg";
-import executiveSuite from "../../assets/images/executive-suite.jpg";
-import presidentialVilla from "../../assets/images/presidential-villa.jpg";
-
-const roomImages = {
-  "Deluxe Ocean Room": deluxeRoom,
-  "Executive Suite": executiveSuite,
-  "Presidential Villa": presidentialVilla,
-};
 
 /* ===========================
       HELPER FUNCTIONS
@@ -75,24 +63,8 @@ const formatPrice = (price) => {
 };
 
 /* ===========================
-      DROPDOWN OPTIONS
+      ROOM DROPDOWN OPTIONS
 =========================== */
-
-const adultOptions = Array.from(
-  { length: 30 },
-  (_, i) => ({
-    value: i + 1,
-    label: `${i + 1} ${i === 0 ? "Adult" : "Adults"}`,
-  })
-);
-
-const childrenOptions = Array.from(
-  { length: 26 },
-  (_, i) => ({
-    value: i,
-    label: `${i} ${i === 1 ? "Child" : "Children"}`,
-  })
-);
 
 const roomOptions = [1, 2, 3, 4, 5].map(
   (number) => ({
@@ -117,7 +89,7 @@ const BookingBar = ({ onBookRoom }) => {
     getNextDate(today)
   );
 
-  const [adults, setAdults] = useState(2);
+  const [adults, setAdults] = useState(0);
 
   const [children, setChildren] = useState(0);
 
@@ -147,6 +119,38 @@ const BookingBar = ({ onBookRoom }) => {
   };
 
   /* ===========================
+        GUEST INPUT HANDLER
+  =========================== */
+
+  const handleGuestChange = (
+    value,
+    setter,
+    max
+  ) => {
+
+    if (value === "") {
+      setter("");
+      resetResults();
+      return;
+    }
+
+    if (!/^\d+$/.test(value)) {
+      return;
+    }
+
+    const number = Number(value);
+
+    if (
+      Number.isInteger(number) &&
+      number >= 0 &&
+      number <= max
+    ) {
+      setter(number);
+      resetResults();
+    }
+  };
+
+  /* ===========================
         SCROLL TO RESULTS
   =========================== */
 
@@ -160,7 +164,15 @@ const BookingBar = ({ onBookRoom }) => {
 
       if (!resultsRef.current) return;
 
-      const navbarOffset = 110;
+      const navbar =
+        document.querySelector(".navbar") ||
+        document.querySelector("nav");
+
+      const navbarHeight = navbar
+        ? navbar.getBoundingClientRect().height
+        : 120;
+
+      const navbarOffset = navbarHeight + 30;
 
       const sectionPosition =
         resultsRef.current.getBoundingClientRect().top +
@@ -172,7 +184,7 @@ const BookingBar = ({ onBookRoom }) => {
         behavior: "smooth",
       });
 
-    }, 150);
+    }, 350);
 
     return () => clearTimeout(timer);
 
@@ -227,9 +239,41 @@ const BookingBar = ({ onBookRoom }) => {
       return;
     }
 
+    /* VALIDATE GUEST INPUTS */
+
     if (
-      adults + children > rooms * 6 ||
-      adults < rooms
+      adults === "" ||
+      children === "" ||
+      !Number.isInteger(Number(adults)) ||
+      !Number.isInteger(Number(children)) ||
+      Number(adults) < 1 ||
+      Number(adults) > 30 ||
+      Number(children) < 0 ||
+      Number(children) > 25
+    ) {
+
+      Swal.fire({
+        icon: "warning",
+        title: "Invalid Guest Details",
+        text: "Please enter 1 to 30 adults and 0 to 25 children.",
+        confirmButtonColor: "#D4AF37",
+      });
+
+      return;
+    }
+
+    const adultCount = Number(adults);
+
+    const childrenCount = Number(children);
+
+    const totalGuests =
+      adultCount + childrenCount;
+
+    /* VALIDATE ROOM CAPACITY */
+
+    if (
+      totalGuests > rooms * 6 ||
+      adultCount < rooms
     ) {
 
       Swal.fire({
@@ -254,8 +298,8 @@ const BookingBar = ({ onBookRoom }) => {
           params: {
             checkIn: getLocalDate(checkIn),
             checkOut: getLocalDate(checkOut),
-            adults,
-            children,
+            adults: adultCount,
+            children: childrenCount,
             rooms,
           },
           timeout: 10000,
@@ -267,6 +311,7 @@ const BookingBar = ({ onBookRoom }) => {
         !Array.isArray(response.data.rooms) ||
         !response.data.searchDetails
       ) {
+
         throw new Error(
           response.data.message ||
           "Unable to check room availability."
@@ -301,7 +346,6 @@ const BookingBar = ({ onBookRoom }) => {
     } finally {
 
       setLoading(false);
-
     }
   };
 
@@ -340,7 +384,6 @@ const BookingBar = ({ onBookRoom }) => {
         text: "Unable to open the booking form.",
         confirmButtonColor: "#D4AF37",
       });
-
     }
   };
 
@@ -392,11 +435,8 @@ const BookingBar = ({ onBookRoom }) => {
             onChange={(date) => {
 
               if (date) {
-
                 setCheckOut(date);
-
                 resetResults();
-
               }
 
             }}
@@ -422,61 +462,65 @@ const BookingBar = ({ onBookRoom }) => {
 
           <div className="booking-guests">
 
-            {/* ADULTS */}
+            {/* ADULTS INPUT */}
 
-            <Select
-              options={adultOptions}
-              value={adultOptions.find(
-                (option) => option.value === adults
-              )}
-              onChange={(option) => {
+            <div className="guest-input-wrapper">
 
-                if (option) {
+              <label htmlFor="booking-adults">
+                Adults
+              </label>
 
-                  setAdults(option.value);
-
-                  resetResults();
-
+              <input
+                id="booking-adults"
+                type="number"
+                className="guest-number-input"
+                min="1"
+                max="30"
+                step="1"
+                inputMode="numeric"
+                value={adults}
+                placeholder="2"
+                onChange={(e) =>
+                  handleGuestChange(
+                    e.target.value,
+                    setAdults,
+                    30
+                  )
                 }
+                disabled={loading}
+              />
 
-              }}
-              className="resort-select"
-              classNamePrefix="resort-select"
-              aria-label="Number of adults"
-              isSearchable={false}
-              isClearable={false}
-              menuPlacement="auto"
-              maxMenuHeight={220}
-              isDisabled={loading}
-            />
+            </div>
 
-            {/* CHILDREN */}
+            {/* CHILDREN INPUT */}
 
-            <Select
-              options={childrenOptions}
-              value={childrenOptions.find(
-                (option) => option.value === children
-              )}
-              onChange={(option) => {
+            <div className="guest-input-wrapper">
 
-                if (option) {
+              <label htmlFor="booking-children">
+                Children
+              </label>
 
-                  setChildren(option.value);
-
-                  resetResults();
-
+              <input
+                id="booking-children"
+                type="number"
+                className="guest-number-input"
+                min="0"
+                max="25"
+                step="1"
+                inputMode="numeric"
+                value={children}
+                placeholder="0"
+                onChange={(e) =>
+                  handleGuestChange(
+                    e.target.value,
+                    setChildren,
+                    25
+                  )
                 }
+                disabled={loading}
+              />
 
-              }}
-              className="resort-select"
-              classNamePrefix="resort-select"
-              aria-label="Number of children"
-              isSearchable={false}
-              isClearable={false}
-              menuPlacement="auto"
-              maxMenuHeight={220}
-              isDisabled={loading}
-            />
+            </div>
 
           </div>
 
@@ -496,11 +540,8 @@ const BookingBar = ({ onBookRoom }) => {
             onChange={(option) => {
 
               if (option) {
-
                 setRooms(option.value);
-
                 resetResults();
-
               }
 
             }}
@@ -624,32 +665,13 @@ const BookingBar = ({ onBookRoom }) => {
                   key={room._id}
                 >
 
-                  {/* ORIGINAL ROOM IMAGE */}
+                  {/* INTERACTIVE ROOM GALLERY */}
 
-                  <div className="availability-image">
-
-                    {(
-                      roomImages[room.roomName] ||
-                      room.image
-                    ) && (
-
-                      <img
-                        src={
-                          roomImages[room.roomName] ||
-                          room.image
-                        }
-                        alt={room.roomName}
-                      />
-
-                    )}
-
-                    <span className="availability-badge">
-
-                      {room.availableRooms} Available
-
-                    </span>
-
-                  </div>
+                  <RoomGallery
+                    roomName={room.roomName}
+                    fallbackImage={room.image}
+                    availableRooms={room.availableRooms}
+                  />
 
                   {/* ROOM INFORMATION */}
 
@@ -658,7 +680,9 @@ const BookingBar = ({ onBookRoom }) => {
                     <h3>{room.roomName}</h3>
 
                     <p className="availability-description">
+
                       {room.description}
+
                     </p>
 
                     {/* ROOM DETAILS */}
@@ -687,7 +711,9 @@ const BookingBar = ({ onBookRoom }) => {
                         (amenity, index) => (
 
                           <span key={index}>
+
                             ✓ {amenity}
+
                           </span>
 
                         )
@@ -713,7 +739,9 @@ const BookingBar = ({ onBookRoom }) => {
 
                       <div>
 
-                        <small>Total stay amount</small>
+                        <small>
+                          Total stay amount
+                        </small>
 
                         <h3>
                           {formatPrice(room.totalAmount)}
@@ -735,8 +763,11 @@ const BookingBar = ({ onBookRoom }) => {
                           room.requestedRooms
                       }
                     >
+
                       BOOK NOW
+
                       <span aria-hidden="true"> →</span>
+
                     </button>
 
                   </div>
@@ -756,6 +787,7 @@ const BookingBar = ({ onBookRoom }) => {
     </div>
 
   );
+
 };
 
 export default BookingBar;

@@ -570,3 +570,143 @@
         font-size: 22px;
     }
 }
+
+/* =========================================
+   INTERNATIONAL PHONE NUMBER INPUT
+========================================= */
+
+.booking-form .international-phone-input {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 0 14px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+/* Country Flag */
+
+.international-phone-input .PhoneInputCountry {
+    margin-right: 0;
+    padding-right: 12px;
+    border-right: 1px solid #dddddd;
+}
+
+.international-phone-input .PhoneInputCountryIcon {
+    width: 26px;
+    height: 19px;
+}
+
+/* Country Dropdown Arrow */
+
+.international-phone-input .PhoneInputCountrySelectArrow {
+    color: #b89628;
+    opacity: 1;
+    margin-left: 8px;
+}
+
+/* Phone Number Input */
+
+.booking-form .international-phone-input .PhoneInputInput {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #081c3a;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    box-shadow: none;
+}
+
+.booking-form .international-phone-input .PhoneInputInput:focus {
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
+/* Hover Effect */
+
+.booking-form .international-phone-input:hover {
+    border-color: #d4af37;
+}
+
+/* Focus Effect */
+
+.booking-form .international-phone-input:focus-within {
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+/* Placeholder */
+
+.international-phone-input .PhoneInputInput::placeholder {
+    color: #999999;
+}
+
+/* Country Selection Options */
+
+.international-phone-input .PhoneInputCountrySelect {
+    color: #081c3a;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+/* Disabled State */
+
+.international-phone-input.PhoneInput--disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+
+    .booking-form .international-phone-input {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .booking-form .international-phone-input .PhoneInputInput {
+        font-size: 14px;
+    }
+
+    .international-phone-input .PhoneInputCountryIcon {
+        width: 24px;
+        height: 17px;
+    }
+}
+
+/* International Phone Input Height Adjustment */
+
+.booking-form .international-phone-input {
+    height: 45px;
+    min-height: 45px;
+    gap: 10px;
+    padding: 0 14px;
+}
+
+.booking-form .international-phone-input .PhoneInputInput {
+    height: 100%;
+    padding: 0;
+    font-size: 14px;
+}
+
+.international-phone-input .PhoneInputCountry {
+    height: 100%;
+    padding-right: 12px;
+}
+
+.international-phone-input .PhoneInputCountryIcon {
+    width: 24px;
+    height: 17px;
+}

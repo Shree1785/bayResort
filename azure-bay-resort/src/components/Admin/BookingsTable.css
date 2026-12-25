@@ -8,6 +8,9 @@
   padding: 30px;
   margin-top: 25px;
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.07);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* ===================================
@@ -19,6 +22,7 @@
   justify-content: space-between;
   align-items: flex-end;
   margin-bottom: 28px;
+  gap: 20px;
 }
 
 .booking-label {
@@ -49,6 +53,7 @@
   border-radius: 30px;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* ===================================
@@ -57,7 +62,33 @@
 
 .booking-table-wrapper {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #d4af37 #f2f2f2;
+}
+
+/* ===================================
+   Golden Scrollbar
+=================================== */
+
+.booking-table-wrapper::-webkit-scrollbar {
+  height: 7px;
+}
+
+.booking-table-wrapper::-webkit-scrollbar-track {
+  background: #f2f2f2;
+  border-radius: 10px;
+}
+
+.booking-table-wrapper::-webkit-scrollbar-thumb {
+  background: #d4af37;
+  border-radius: 10px;
+}
+
+.booking-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #b89628;
 }
 
 /* ===================================
@@ -66,9 +97,10 @@
 
 .booking-table {
   width: 100%;
+  min-width: 1300px;
   border-collapse: separate;
   border-spacing: 0;
-  min-width: 1050px;
+  table-layout: auto;
 }
 
 .booking-table thead {
@@ -76,13 +108,14 @@
 }
 
 .booking-table th {
-  padding: 17px 14px;
+  padding: 18px 12px;
   text-align: left;
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
+  white-space: nowrap;
 }
 
 .booking-table th:first-child {
@@ -94,10 +127,10 @@
 }
 
 .booking-table td {
-  padding: 18px 14px;
+  padding: 18px 12px;
   border-bottom: 1px solid #eeeeee;
   color: #555;
-  font-size: 14px;
+  font-size: 13px;
   vertical-align: middle;
 }
 
@@ -107,6 +140,79 @@
 
 .booking-table tbody tr:hover {
   background: #fffaf0;
+}
+
+/* ===================================
+   Individual Column Widths
+=================================== */
+
+/* Guest */
+
+.booking-table th:nth-child(1),
+.booking-table td:nth-child(1) {
+  min-width: 210px;
+}
+
+/* Booking Type */
+
+.booking-table th:nth-child(2),
+.booking-table td:nth-child(2) {
+  min-width: 135px;
+}
+
+/* Guests */
+
+.booking-table th:nth-child(3),
+.booking-table td:nth-child(3) {
+  min-width: 55px;
+  text-align: center;
+}
+
+/* Check In, Check Out, Dining Date */
+
+.booking-table th:nth-child(4),
+.booking-table th:nth-child(5),
+.booking-table th:nth-child(6),
+.booking-table td:nth-child(4),
+.booking-table td:nth-child(5),
+.booking-table td:nth-child(6) {
+  min-width: 105px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Dining Time */
+
+.booking-table th:nth-child(7),
+.booking-table td:nth-child(7) {
+  min-width: 95px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Status */
+
+.booking-table th:nth-child(8),
+.booking-table td:nth-child(8) {
+  min-width: 100px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Update Status */
+
+.booking-table th:nth-child(9),
+.booking-table td:nth-child(9) {
+  min-width: 125px;
+  text-align: center;
+}
+
+/* Action */
+
+.booking-table th:nth-child(10),
+.booking-table td:nth-child(10) {
+  min-width: 75px;
+  text-align: center;
 }
 
 /* ===================================
@@ -145,6 +251,7 @@
   display: block;
   color: #999;
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 /* ===================================
@@ -154,6 +261,8 @@
 .room-text {
   color: #081c3a;
   font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
 }
 
 /* ===================================
@@ -169,6 +278,7 @@
   border-radius: 30px;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .status.pending {
@@ -242,6 +352,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: 0.3s;
+  white-space: nowrap;
 }
 
 .delete-btn:hover {
@@ -262,7 +373,25 @@
 }
 
 /* ===================================
-   Responsive
+   Responsive - Tablet
+=================================== */
+
+@media (max-width: 1200px) {
+
+  .booking-table-container {
+    padding: 25px;
+  }
+
+  .booking-table th,
+  .booking-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+}
+
+/* ===================================
+   Responsive - Small Screens
 =================================== */
 
 @media (max-width: 900px) {
@@ -279,6 +408,242 @@
 
   .booking-count {
     align-self: flex-start;
+  }
+
+}
+
+/* ===================================
+   Responsive - Mobile
+=================================== */
+
+@media (max-width: 576px) {
+
+  .booking-table-container {
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 15px;
+  }
+
+  .booking-header h2 {
+    font-size: 24px;
+  }
+
+  .booking-header p {
+    font-size: 13px;
+  }
+
+  .booking-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .booking-count {
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+
+  .booking-table th {
+    font-size: 11px;
+  }
+
+  .booking-table td {
+    font-size: 12px;
+  }
+
+}
+
+/* ===================================
+   Compact Booking Table Layout
+=================================== */
+
+.booking-table {
+  min-width: 1080px;
+}
+
+.booking-table th,
+.booking-table td {
+  padding: 14px 8px;
+  box-sizing: border-box;
+}
+
+.booking-table th {
+  font-size: 11px;
+  letter-spacing: 0.3px;
+}
+
+.booking-table td {
+  font-size: 12px;
+}
+
+/* Guest Column */
+
+.booking-table th:nth-child(1),
+.booking-table td:nth-child(1) {
+  min-width: 190px;
+}
+
+.guest-cell {
+  min-width: 0;
+  gap: 8px;
+}
+
+.guest-avatar {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  font-size: 14px;
+}
+
+.guest-cell strong {
+  font-size: 12px;
+}
+
+.guest-cell small {
+  font-size: 10px;
+}
+
+/* Booking Type */
+
+.booking-table th:nth-child(2),
+.booking-table td:nth-child(2) {
+  min-width: 120px;
+}
+
+/* Guests */
+
+.booking-table th:nth-child(3),
+.booking-table td:nth-child(3) {
+  min-width: 55px;
+}
+
+/* Date Columns */
+
+.booking-table th:nth-child(4),
+.booking-table th:nth-child(5),
+.booking-table th:nth-child(6),
+.booking-table td:nth-child(4),
+.booking-table td:nth-child(5),
+.booking-table td:nth-child(6) {
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+/* Dining Time */
+
+.booking-table th:nth-child(7),
+.booking-table td:nth-child(7) {
+  min-width: 90px;
+}
+
+/* Status */
+
+.booking-table th:nth-child(8),
+.booking-table td:nth-child(8) {
+  min-width: 90px;
+}
+
+/* Update Status */
+
+.booking-table th:nth-child(9),
+.booking-table td:nth-child(9) {
+  min-width: 115px;
+}
+
+/* Action */
+
+.booking-table th:nth-child(10),
+.booking-table td:nth-child(10) {
+  min-width: 70px;
+}
+
+.room-text {
+  font-size: 12px;
+}
+
+.status {
+  min-width: 65px;
+  padding: 6px 9px;
+  font-size: 11px;
+}
+
+.status-select {
+  width: 100px;
+  padding: 8px;
+  font-size: 11px;
+}
+
+.delete-btn {
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+/* ===================================
+   Guest Contact Information
+=================================== */
+
+.booking-table .guest-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Guest Name */
+
+.booking-table .guest-info strong {
+  margin-bottom: 0;
+  color: #081c3a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Guest Email */
+
+.booking-table .guest-info small {
+  font-size: 10px;
+  color: #999999;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Guest Phone Number */
+
+.booking-table .guest-info .guest-phone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  color: #081c3a;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Phone Icon */
+
+.booking-table .guest-phone-icon {
+  color: #b89628;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* Guest Avatar Alignment */
+
+.booking-table .guest-avatar {
+  flex-shrink: 0;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+
+  .booking-table .guest-info .guest-phone {
+    font-size: 10px;
+  }
+
+  .booking-table .guest-phone-icon {
+    font-size: 11px;
   }
 
 }

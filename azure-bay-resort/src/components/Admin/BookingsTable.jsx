@@ -1,12 +1,20 @@
-
 import "./BookingsTable.css";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 
+import { formatPhoneNumberIntl } from "react-phone-number-input";
+
+// ===============================
+// BOOKINGS TABLE
+// ===============================
+
 const BookingsTable = () => {
+
   const [bookings, setBookings] = useState([]);
-  const [updatingId, setUpdatingId] = useState(null);
+
+  const [updatingId, setUpdatingId] =
+    useState(null);
 
   useEffect(() => {
     fetchBookings();
@@ -25,7 +33,9 @@ const BookingsTable = () => {
   // ===============================
 
   const fetchBookings = async () => {
+
     try {
+
       const token = getToken();
 
       const res = await axios.get(
@@ -40,11 +50,14 @@ const BookingsTable = () => {
       setBookings(res.data.bookings || []);
 
     } catch (error) {
+
       console.error(
         "Error fetching bookings:",
         error
       );
+
     }
+
   };
 
   // ===============================
@@ -52,7 +65,9 @@ const BookingsTable = () => {
   // ===============================
 
   const updateStatus = async (id, status) => {
+
     try {
+
       setUpdatingId(id);
 
       const token = getToken();
@@ -72,6 +87,7 @@ const BookingsTable = () => {
       await fetchBookings();
 
     } catch (error) {
+
       console.error(
         "Error updating booking:",
         error
@@ -80,24 +96,31 @@ const BookingsTable = () => {
       await fetchBookings();
 
       Swal.fire({
-        icon: error.response?.status === 409
-          ? "warning"
-          : "error",
 
-        title: error.response?.status === 409
-          ? "Time Slot Already Booked!"
-          : "Unable to Update Booking",
+        icon:
+          error.response?.status === 409
+            ? "warning"
+            : "error",
+
+        title:
+          error.response?.status === 409
+            ? "Booking Conflict!"
+            : "Unable to Update Booking",
 
         text:
           error.response?.data?.message ||
           "Unable to update booking status.",
 
         confirmButtonColor: "#D4AF37",
+
       });
 
     } finally {
+
       setUpdatingId(null);
+
     }
+
   };
 
   // ===============================
@@ -105,6 +128,7 @@ const BookingsTable = () => {
   // ===============================
 
   const deleteBooking = async (id) => {
+
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this booking?"
     );
@@ -112,6 +136,7 @@ const BookingsTable = () => {
     if (!confirmDelete) return;
 
     try {
+
       const token = getToken();
 
       await axios.delete(
@@ -126,13 +151,16 @@ const BookingsTable = () => {
       await fetchBookings();
 
     } catch (error) {
+
       console.error(
         "Error deleting booking:",
         error
       );
 
       alert("Unable to delete booking.");
+
     }
+
   };
 
   // ===============================
@@ -140,11 +168,13 @@ const BookingsTable = () => {
   // ===============================
 
   const getStatusClass = (status) => {
+
     if (!status) return "pending";
 
     return status
       .toLowerCase()
       .replace(/\s+/g, "-");
+
   };
 
   // ===============================
@@ -152,7 +182,46 @@ const BookingsTable = () => {
   // ===============================
 
   const isDiningBooking = (booking) => {
+
     return booking.roomType === "Dining Reservation";
+
+  };
+
+  // ===============================
+  // FORMAT PHONE NUMBER
+  // ===============================
+
+  const formatPhone = (phone) => {
+
+    if (!phone) return "Not recorded";
+
+    const phoneNumber = String(phone).trim();
+
+    if (!phoneNumber) return "Not recorded";
+
+    // Format international phone numbers
+
+    if (phoneNumber.startsWith("+")) {
+
+      try {
+
+        return (
+          formatPhoneNumberIntl(phoneNumber) ||
+          phoneNumber
+        );
+
+      } catch {
+
+        return phoneNumber;
+
+      }
+
+    }
+
+    // Preserve older phone numbers
+
+    return phoneNumber;
+
   };
 
   // ===============================
@@ -160,6 +229,7 @@ const BookingsTable = () => {
   // ===============================
 
   const formatDate = (date) => {
+
     if (!date) return "—";
 
     const parsedDate = new Date(date);
@@ -177,6 +247,7 @@ const BookingsTable = () => {
         timeZone: "Asia/Kolkata",
       }
     );
+
   };
 
   // ===============================
@@ -184,11 +255,14 @@ const BookingsTable = () => {
   // ===============================
 
   const formatTime = (time) => {
+
     if (
       !time ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
     ) {
+
       return "Not recorded";
+
     }
 
     const [hours, minutes] = time
@@ -206,9 +280,11 @@ const BookingsTable = () => {
     ).padStart(2, "0");
 
     return `${formattedHours}:${formattedMinutes} ${period}`;
+
   };
 
   return (
+
     <div className="booking-table-container">
 
       {/* ===============================
@@ -253,201 +329,277 @@ const BookingsTable = () => {
 
           <table className="booking-table">
 
+            {/* ===============================
+                TABLE HEADER
+            =============================== */}
+
             <thead>
 
               <tr>
+
                 <th>Guest</th>
+
                 <th>Booking Type</th>
+
                 <th>Guests</th>
 
-                <th>
-                  Check In /
-                  <br />
-                  Reservation Date
-                </th>
+                <th>Check In</th>
 
-                <th>
-                  Check Out /
-                  <br />
-                  Reservation Time
-                </th>
+                <th>Check Out</th>
+
+                <th>Dining Date</th>
+
+                <th>Dining Time</th>
 
                 <th>Status</th>
+
                 <th>Update Status</th>
+
                 <th>Action</th>
+
               </tr>
 
             </thead>
 
+            {/* ===============================
+                TABLE BODY
+            =============================== */}
+
             <tbody>
 
-              {bookings.map((booking) => (
+              {bookings.map((booking) => {
 
-                <tr key={booking._id}>
+                const isDining =
+                  isDiningBooking(booking);
 
-                  {/* Guest */}
+                return (
 
-                  <td>
+                  <tr key={booking._id}>
 
-                    <div className="guest-cell">
+                    {/* GUEST */}
 
-                      <div className="guest-avatar">
+                    <td>
 
-                        {booking.name
-                          ? booking.name
-                              .charAt(0)
-                              .toUpperCase()
-                          : "G"}
+                      <div className="guest-cell">
+
+                        <div className="guest-avatar">
+
+                          {booking.name
+                            ? booking.name
+                                .charAt(0)
+                                .toUpperCase()
+                            : "G"}
+
+                        </div>
+
+                        <div className="guest-info">
+
+                          {/* GUEST NAME */}
+
+                          <strong>
+                            {booking.name}
+                          </strong>
+
+                          {/* GUEST EMAIL */}
+
+                          <small>
+                            {booking.email}
+                          </small>
+
+                          {/* GUEST PHONE NUMBER */}
+
+                          <small className="guest-phone">
+
+                            <span
+                              className="guest-phone-icon"
+                              aria-hidden="true"
+                            >
+                              ☎
+                            </span>
+
+                            {formatPhone(booking.phone)}
+
+                          </small>
+
+                        </div>
 
                       </div>
 
-                      <div>
+                    </td>
 
-                        <strong>
-                          {booking.name}
-                        </strong>
+                    {/* BOOKING TYPE */}
 
-                        <small>
-                          {booking.email}
-                        </small>
-
-                      </div>
-
-                    </div>
-
-                  </td>
-
-                  {/* Booking Type */}
-
-                  <td>
-
-                    <strong className="room-text">
-                      {booking.roomType}
-                    </strong>
-
-                  </td>
-
-                  {/* Guests */}
-
-                  <td>
-                    {booking.guests}
-                  </td>
-
-                  {/* Check In / Reservation Date */}
-
-                  <td>
-
-                    {isDiningBooking(booking)
-                      ? formatDate(
-                          booking.reservationDate ||
-                          booking.checkIn
-                        )
-                      : formatDate(booking.checkIn)}
-
-                  </td>
-
-                  {/* Check Out / Reservation Time */}
-
-                  <td>
-
-                    {isDiningBooking(booking) ? (
+                    <td>
 
                       <strong className="room-text">
 
-                        {formatTime(
-                          booking.reservationTime
-                        )}
+                        {booking.roomType}
 
                       </strong>
 
-                    ) : (
+                    </td>
 
-                      formatDate(booking.checkOut)
+                    {/* GUESTS */}
 
-                    )}
+                    <td>
 
-                  </td>
+                      {booking.guests}
 
-                  {/* Status */}
+                    </td>
 
-                  <td>
+                    {/* ROOM CHECK IN */}
 
-                    <span
-                      className={`status ${getStatusClass(
-                        booking.bookingStatus
-                      )}`}
-                    >
-                      {booking.bookingStatus ||
-                        "Pending"}
-                    </span>
+                    <td>
 
-                  </td>
+                      {isDining
+                        ? "—"
+                        : formatDate(
+                            booking.checkIn
+                          )}
 
-                  {/* Update Status */}
+                    </td>
 
-                  <td>
+                    {/* ROOM CHECK OUT */}
 
-                    <select
-                      className="status-select"
-                      value={
-                        booking.bookingStatus ||
-                        "Pending"
-                      }
-                      disabled={
-                        updatingId === booking._id
-                      }
-                      onChange={(e) =>
-                        updateStatus(
-                          booking._id,
-                          e.target.value
-                        )
-                      }
-                    >
+                    <td>
 
-                      <option value="Pending">
-                        Pending
-                      </option>
+                      {isDining
+                        ? "—"
+                        : formatDate(
+                            booking.checkOut
+                          )}
 
-                      <option value="Confirmed">
-                        Confirmed
-                      </option>
+                    </td>
 
-                      <option value="Checked In">
-                        Checked In
-                      </option>
+                    {/* DINING RESERVATION DATE */}
 
-                      <option value="Checked Out">
-                        Checked Out
-                      </option>
+                    <td>
 
-                      <option value="Cancelled">
-                        Cancelled
-                      </option>
+                      {isDining
+                        ? formatDate(
+                            booking.reservationDate ||
+                            booking.checkIn
+                          )
+                        : "—"}
 
-                    </select>
+                    </td>
 
-                  </td>
+                    {/* DINING RESERVATION TIME */}
 
-                  {/* Delete */}
+                    <td>
 
-                  <td>
+                      {isDining ? (
 
-                    <button
-                      className="delete-btn"
-                      onClick={() =>
-                        deleteBooking(
-                          booking._id
-                        )
-                      }
-                    >
-                      Delete
-                    </button>
+                        <strong className="room-text">
 
-                  </td>
+                          {formatTime(
+                            booking.reservationTime
+                          )}
 
-                </tr>
+                        </strong>
 
-              ))}
+                      ) : (
+
+                        "—"
+
+                      )}
+
+                    </td>
+
+                    {/* BOOKING STATUS */}
+
+                    <td>
+
+                      <span
+                        className={`status ${getStatusClass(
+                          booking.bookingStatus
+                        )}`}
+                      >
+
+                        {booking.bookingStatus ||
+                          "Pending"}
+
+                      </span>
+
+                    </td>
+
+                    {/* UPDATE STATUS */}
+
+                    <td>
+
+                      <select
+
+                        className="status-select"
+
+                        value={
+                          booking.bookingStatus ||
+                          "Pending"
+                        }
+
+                        disabled={
+                          updatingId === booking._id
+                        }
+
+                        onChange={(e) =>
+                          updateStatus(
+                            booking._id,
+                            e.target.value
+                          )
+                        }
+
+                      >
+
+                        <option value="Pending">
+                          Pending
+                        </option>
+
+                        <option value="Confirmed">
+                          Confirmed
+                        </option>
+
+                        <option value="Checked In">
+                          Checked In
+                        </option>
+
+                        <option value="Checked Out">
+                          Checked Out
+                        </option>
+
+                        <option value="Cancelled">
+                          Cancelled
+                        </option>
+
+                      </select>
+
+                    </td>
+
+                    {/* DELETE BOOKING */}
+
+                    <td>
+
+                      <button
+
+                        className="delete-btn"
+
+                        onClick={() =>
+                          deleteBooking(
+                            booking._id
+                          )
+                        }
+
+                      >
+
+                        Delete
+
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                );
+
+              })}
 
             </tbody>
 
@@ -458,7 +610,9 @@ const BookingsTable = () => {
       )}
 
     </div>
+
   );
+
 };
 
 export default BookingsTable;

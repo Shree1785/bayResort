@@ -1015,3 +1015,125 @@
     letter-spacing: 1.5px;
   }
 }
+
+/* =========================================
+       ADULTS AND CHILDREN INPUT FIELDS
+========================================= */
+
+.booking-bar .booking-guests {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.guest-input-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+}
+
+.guest-input-wrapper label {
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* NUMBER INPUT */
+
+.guest-number-input {
+    width: 65px;
+    min-width: 0;
+    height: 36px;
+    padding: 6px 8px;
+    box-sizing: border-box;
+
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
+
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 8px;
+
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    text-align: center;
+
+    outline: none;
+    color-scheme: dark;
+
+    transition: all 0.3s ease;
+}
+
+/* HOVER EFFECT */
+
+.guest-number-input:hover {
+    border-color: #D4AF37;
+    background: rgba(212, 175, 55, 0.08);
+}
+
+/* FOCUS EFFECT */
+
+.guest-number-input:focus {
+    border-color: #D4AF37;
+    background: rgba(212, 175, 55, 0.10);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+/* PLACEHOLDER */
+
+.guest-number-input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* REMOVE DEFAULT NUMBER ARROWS */
+
+.guest-number-input::-webkit-inner-spin-button,
+.guest-number-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.guest-number-input {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+/* DISABLED INPUT */
+
+.guest-number-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* TABLET RESPONSIVE */
+
+@media (max-width: 992px) {
+
+    .guest-input-wrapper {
+        justify-content: space-between;
+    }
+
+    .guest-number-input {
+        width: 100px;
+        height: 40px;
+    }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 576px) {
+
+    .guest-input-wrapper label {
+        font-size: 14px;
+    }
+
+    .guest-number-input {
+        width: 85px;
+        height: 38px;
+        font-size: 15px;
+    }
+}
