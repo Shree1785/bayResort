@@ -50,7 +50,7 @@ const roomDetails = {
 };
 
 // =========================
-// DATE FORMAT
+// DATE HELPERS
 // =========================
 
 const formatDate = (date) => {
@@ -115,7 +115,6 @@ const displayDate = (date) => {
 const timeOptions = [
   {
     label: "BREAKFAST",
-
     options: [
       { value: "07:00", label: "07:00 AM" },
       { value: "08:00", label: "08:00 AM" },
@@ -126,7 +125,6 @@ const timeOptions = [
 
   {
     label: "LUNCH",
-
     options: [
       { value: "12:00", label: "12:00 PM" },
       { value: "13:00", label: "01:00 PM" },
@@ -136,7 +134,6 @@ const timeOptions = [
 
   {
     label: "DINNER",
-
     options: [
       { value: "19:00", label: "07:00 PM" },
       { value: "20:00", label: "08:00 PM" },
@@ -209,6 +206,14 @@ const BookingModal = ({
   const [loadedDate, setLoadedDate] =
     useState("");
 
+  // Calendar and dropdown controls
+
+  const [isTimeMenuOpen, setIsTimeMenuOpen] = useState(false);
+
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  const reservationCalendarRef = useRef(null);
+
   const slotRequestRef = useRef(0);
 
   const isDiningReservation =
@@ -272,6 +277,30 @@ const BookingModal = ({
         previousOverflow;
     };
   }, [isOpen]);
+
+  // =========================
+  // CLOSE CALENDAR
+  // =========================
+
+  const closeCalendar = () => {
+    setIsCalendarOpen(false);
+
+    reservationCalendarRef.current?.setOpen(false);
+  };
+
+  // =========================
+  // CLOSE MODAL
+  // =========================
+
+  const handleClose = () => {
+    if (isSubmitting) return;
+
+    closeCalendar();
+
+    setIsTimeMenuOpen(false);
+
+    onClose();
+  };
 
   // =========================
   // FETCH BOOKED DINING SLOTS
@@ -430,7 +459,7 @@ const BookingModal = ({
   };
 
   // =========================
-  // DINING DATE
+  // HANDLE DINING DATE
   // =========================
 
   const handleReservationDate = (date) => {
@@ -794,6 +823,8 @@ const BookingModal = ({
       setBookedTimes([]);
 
       setLoadedDate("");
+      setIsTimeMenuOpen(false);
+      setIsCalendarOpen(false);
 
       onClose();
     } catch (error) {
@@ -868,24 +899,26 @@ const BookingModal = ({
     }
   };
 
+  // =========================
+  // MODAL VISIBILITY
+  // =========================
+
   if (!isOpen) return null;
 
   return (
     <div className="booking-overlay">
-
       <div
         className="booking-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-modal-title"
       >
-
         {/* CLOSE BUTTON */}
 
         <button
           type="button"
           className="close-btn"
-          onClick={onClose}
+          onClick={handleClose}
           disabled={isSubmitting}
           aria-label="Close booking form"
         >
@@ -895,35 +928,27 @@ const BookingModal = ({
         {/* TITLE */}
 
         <h2 id="booking-modal-title">
-
           {isDiningReservation
             ? "Reserve Your Table"
             : "Book Your Stay"}
-
         </h2>
 
         <p>
-
           {isDiningReservation
             ? "Reserve your dining experience at Azure Bay Resort."
             : "Reserve your luxury experience at Azure Bay Resort."}
-
         </p>
 
         {/* BOOKING SUMMARY */}
 
         <div className="booking-summary">
-
           <h3>
-
             {isDiningReservation
               ? "Dining Reservation"
               : "Booking Summary"}
-
           </h3>
 
           <div className="summary-card">
-
             <h4>{booking.roomType}</h4>
 
             {isAvailabilityBooking ? (
@@ -1034,7 +1059,6 @@ const BookingModal = ({
             )}
 
           </div>
-
         </div>
 
         {/* BOOKING FORM */}
@@ -1043,6 +1067,7 @@ const BookingModal = ({
           className="booking-form"
           onSubmit={handleSubmit}
         >
+          {/* FULL NAME */}
 
           {/* FULL NAME */}
 
@@ -1099,18 +1124,16 @@ const BookingModal = ({
           {/* DINING DATE AND TIME */}
 
           {isDiningReservation ? (
-
             <div className="date-row">
-
               {/* RESERVATION DATE */}
 
               <div className="booking-field">
-
                 <label htmlFor="reservation-date">
                   Reservation Date
                 </label>
 
                 <DatePicker
+                  ref={reservationCalendarRef}
                   id="reservation-date"
                   selected={parseDate(
                     booking.reservationDate
@@ -1122,24 +1145,39 @@ const BookingModal = ({
                   calendarClassName="resort-calendar"
                   popperClassName="resort-calendar-popper"
                   portalId="booking-calendar-portal"
+                  popperPlacement="bottom-start"
+                  open={isCalendarOpen}
+                  onInputClick={handleCalendarOpen}
+                  onFocus={handleCalendarOpen}
+                  onCalendarOpen={() => {
+                    setIsTimeMenuOpen(false);
+                    setIsCalendarOpen(true);
+                  }}
+                  onCalendarClose={() => {
+                    setIsCalendarOpen(false);
+                  }}
+                  onClickOutside={closeCalendar}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      closeCalendar();
+                    }
+                  }}
+                  shouldCloseOnSelect={true}
                   showIcon
                   toggleCalendarOnIconClick
                   disabled={isSubmitting}
                   required
                 />
-
               </div>
 
               {/* RESERVATION TIME */}
 
               <div className="booking-field">
-
                 <label htmlFor="reservation-time">
                   Reservation Time
                 </label>
 
                 <Select
-
                   inputId="reservation-time"
 
                   options={availableTimeOptions}
@@ -1194,14 +1232,27 @@ const BookingModal = ({
                     isSubmitting
                   }
 
+                  isOptionDisabled={(option) =>
+                    option.isDisabled
+                  }
+
+                  closeMenuOnSelect={true}
+
                   menuPlacement="auto"
 
-                  maxMenuHeight={260}
+                  menuPosition="fixed"
+
+                  menuShouldScrollIntoView={false}
+
+                  menuShouldBlockScroll={true}
+
+                  minMenuHeight={100}
+
+                  maxMenuHeight={220}
 
                   menuPortalTarget={document.body}
 
                   styles={{
-
                     groupHeading: (base) => ({
                       ...base,
                       color: "#D4AF37",
@@ -1209,13 +1260,13 @@ const BookingModal = ({
                       fontSize: "12px",
                       letterSpacing: "1px",
                       textTransform: "uppercase",
-                      marginBottom: "8px",
+                      marginBottom: "5px",
                     }),
 
                     group: (base) => ({
                       ...base,
-                      paddingTop: "10px",
-                      paddingBottom: "10px",
+                      paddingTop: "7px",
+                      paddingBottom: "7px",
                       borderBottom:
                         "1px solid rgba(212,175,55,.2)",
                     }),
@@ -1224,7 +1275,7 @@ const BookingModal = ({
                       ...base,
                       backgroundColor: "#081C3A",
                       border: "1px solid #D4AF37",
-                      borderRadius: "12px",
+                      borderRadius: "10px",
                       overflow: "hidden",
                     }),
 
@@ -1260,14 +1311,14 @@ const BookingModal = ({
 
                       borderRadius: "6px",
 
-                      padding: "10px 12px",
+                      padding: "9px 10px",
 
-                      fontSize: "13px",
+                      fontSize: "12px",
                     }),
 
                     menuList: (base) => ({
                       ...base,
-                      padding: "6px",
+                      padding: "5px",
                       scrollbarWidth: "thin",
                       scrollbarColor:
                         "#D4AF37 #081C3A",
@@ -1275,24 +1326,18 @@ const BookingModal = ({
 
                     menuPortal: (base) => ({
                       ...base,
-                      zIndex: 10001,
+                      zIndex: 10002,
                     }),
-
                   }}
-
                 />
 
-                {slotsError && (
+                {/* AVAILABILITY ERROR */}
 
+                {slotsError && (
                   <div
                     role="alert"
-                    style={{
-                      color: "#DC2626",
-                      fontSize: "11px",
-                      marginTop: "5px",
-                    }}
+                    className="slot-message unavailable"
                   >
-
                     {slotsError}
 
                     <button
@@ -1320,23 +1365,17 @@ const BookingModal = ({
                     >
                       Retry
                     </button>
-
                   </div>
-
                 )}
-
               </div>
-
             </div>
-
           ) : (
-
             /* ROOM CHECK-IN AND CHECK-OUT */
 
             <div className="date-row">
+              {/* CHECK IN */}
 
               <div className="booking-field">
-
                 <label htmlFor="room-check-in">
                   Check In
                 </label>
@@ -1376,8 +1415,9 @@ const BookingModal = ({
 
               </div>
 
-              <div className="booking-field">
+              {/* CHECK OUT */}
 
+              <div className="booking-field">
                 <label htmlFor="room-check-out">
                   Check Out
                 </label>
@@ -1437,9 +1477,7 @@ const BookingModal = ({
                 )}
 
               </div>
-
             </div>
-
           )}
 
           {/* GUESTS AND ROOMS */}
@@ -1579,7 +1617,7 @@ const BookingModal = ({
             disabled={isSubmitting}
           />
 
-          {/* SUBMIT BUTTON */}
+          {/* CONFIRM BUTTON */}
 
           <button
 
@@ -1609,19 +1647,14 @@ const BookingModal = ({
             }
 
           >
-
             {isSubmitting
               ? "Submitting..."
               : isDiningReservation
                 ? "Confirm Table Reservation"
                 : "Confirm Booking"}
-
           </button>
-
         </form>
-
       </div>
-
     </div>
   );
 };
