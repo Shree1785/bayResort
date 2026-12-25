@@ -621,18 +621,6 @@
     }
 }
 
-/* ===========================
-   REDUCED MOTION
-=========================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .booking-modal {
-        animation: none;
-    }
-
-    .booking-modal .close-btn,
-    .booking-modal .confirm-btn {
-        transition: none;
-    }
+/* =========================================
+   INTERNATIONAL PHONE NUMBER INPUT
 }

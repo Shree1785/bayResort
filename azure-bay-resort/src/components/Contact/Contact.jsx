@@ -1,8 +1,13 @@
-
 import "./Contact.css";
 import { useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
+
+import PhoneInput, {
+    isValidPhoneNumber
+} from "react-phone-number-input/max";
+
+import "react-phone-number-input/style.css";
 
 import {
     FaPhoneAlt,
@@ -12,6 +17,7 @@ import {
 } from "react-icons/fa";
 
 const Contact = () => {
+
     const [formData, setFormData] = useState({
         name: "",
         email: "",
@@ -20,7 +26,12 @@ const Contact = () => {
         message: ""
     });
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmitting, setIsSubmitting] =
+        useState(false);
+
+    // ===================================
+    // HANDLE FORM INPUTS
+    // ===================================
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -31,7 +42,25 @@ const Contact = () => {
         }));
     };
 
+    // ===================================
+    // INTERNATIONAL PHONE NUMBER
+    // ===================================
+
+    const handlePhoneChange = (value) => {
+
+        setFormData((previousData) => ({
+            ...previousData,
+            phone: value || ""
+        }));
+
+    };
+
+    // ===================================
+    // HANDLE FORM SUBMISSION
+    // ===================================
+
     const handleSubmit = async (e) => {
+
         e.preventDefault();
 
         if (isSubmitting) return;
@@ -44,6 +73,10 @@ const Contact = () => {
             message: formData.message.trim()
         };
 
+        // ===================================
+        // REQUIRED FIELD VALIDATION
+        // ===================================
+
         if (
             !cleanedData.name ||
             !cleanedData.email ||
@@ -51,6 +84,7 @@ const Contact = () => {
             !cleanedData.subject ||
             !cleanedData.message
         ) {
+
             Swal.fire({
                 icon: "warning",
                 title: "Missing Information",
@@ -58,41 +92,56 @@ const Contact = () => {
                 confirmButtonText: "OK",
                 confirmButtonColor: "#d4af37"
             });
+
             return;
         }
 
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanedData.email)) {
+        // ===================================
+        // EMAIL VALIDATION
+        // ===================================
+
+        if (
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+                cleanedData.email
+            )
+        ) {
+
             Swal.fire({
                 icon: "warning",
                 title: "Invalid Email",
                 text: "Please enter a valid email address.",
                 confirmButtonColor: "#d4af37"
             });
+
             return;
         }
 
-        // Improved phone number validation
-        const phoneDigits = cleanedData.phone.replace(/\D/g, "");
-
-        const validPhoneFormat =
-            /^\+?[0-9()\-\s]+$/.test(cleanedData.phone);
+        // ===================================
+        // INTERNATIONAL PHONE VALIDATION
+        // ===================================
 
         if (
-            !validPhoneFormat ||
-            phoneDigits.length < 10 ||
-            phoneDigits.length > 15
+            !cleanedData.phone ||
+            !isValidPhoneNumber(cleanedData.phone)
         ) {
+
             Swal.fire({
                 icon: "warning",
                 title: "Invalid Phone Number",
-                text: "Please enter a valid phone number containing 10 to 15 digits.",
+                text: "Please select your country and enter a valid phone number.",
                 confirmButtonText: "OK",
                 confirmButtonColor: "#d4af37"
             });
+
             return;
         }
 
+        // ===================================
+        // SEND MESSAGE TO BACKEND
+        // ===================================
+
         try {
+
             setIsSubmitting(true);
 
             const response = await axios.post(
@@ -100,17 +149,33 @@ const Contact = () => {
                 cleanedData
             );
 
+            // ===================================
+            // SUCCESS MESSAGE
+            // ===================================
+
             await Swal.fire({
+
                 icon: "success",
+
                 title: "Message Sent Successfully!",
+
                 text:
                     response.data?.message ||
                     "Thank you for contacting Azure Bay Resort. Our team will get back to you soon.",
+
                 confirmButtonText: "Wonderful!",
+
                 confirmButtonColor: "#d4af37",
+
                 background: "#ffffff",
+
                 color: "#0b1f3a"
+
             });
+
+            // ===================================
+            // RESET FORM
+            // ===================================
 
             setFormData({
                 name: "",
@@ -121,38 +186,65 @@ const Contact = () => {
             });
 
         } catch (error) {
-            console.error("Contact form submission failed:", error);
+
+            console.error(
+                "Contact form submission failed:",
+                error
+            );
+
+            // ===================================
+            // ERROR MESSAGE
+            // ===================================
 
             Swal.fire({
+
                 icon: "error",
+
                 title: "Message Not Sent",
+
                 text:
                     error.response?.data?.message ||
                     "We couldn't send your message. Please check your connection and try again.",
+
                 confirmButtonText: "Try Again",
+
                 confirmButtonColor: "#d4af37",
+
                 background: "#ffffff",
+
                 color: "#0b1f3a"
+
             });
 
         } finally {
+
             setIsSubmitting(false);
+
         }
+
     };
 
     return (
+
         <section
             id="contact"
             className="contact"
             data-aos="fade-up"
             data-aos-duration="1000"
         >
+
+            {/* ===================================
+                CONTACT SECTION TITLE
+            =================================== */}
+
             <div
                 className="contact-title"
                 data-aos="fade-up"
                 data-aos-delay="100"
             >
+
                 <span>GET IN TOUCH</span>
+
                 <div className="contact-divider"></div>
 
                 <h2>Plan Your Perfect Escape</h2>
@@ -162,27 +254,39 @@ const Contact = () => {
                     family vacation, or corporate retreat,
                     our team is ready to assist you.
                 </p>
+
             </div>
 
             <div className="contact-container">
+
+                {/* ===================================
+                    CONTACT INFORMATION
+                =================================== */}
+
                 <div
                     className="contact-info"
                     data-aos="fade-right"
                     data-aos-delay="200"
                 >
+
                     <h3>Contact Information</h3>
+
+                    {/* PHONE */}
 
                     <div
                         className="info-box"
                         data-aos="fade-right"
                         data-aos-delay="300"
                     >
+
                         <FaPhoneAlt className="icon" />
 
                         <div>
+
                             <h4>Phone</h4>
 
                             <p>
+
                                 <a
                                     href="tel:+919876543210"
                                     style={{
@@ -190,23 +294,33 @@ const Contact = () => {
                                         textDecoration: "none"
                                     }}
                                 >
+
                                     +91 98765 43210
+
                                 </a>
+
                             </p>
+
                         </div>
+
                     </div>
+
+                    {/* EMAIL */}
 
                     <div
                         className="info-box"
                         data-aos="fade-right"
                         data-aos-delay="400"
                     >
+
                         <FaEnvelope className="icon" />
 
                         <div>
+
                             <h4>Email</h4>
 
                             <p>
+
                                 <a
                                     href="mailto:info@azurebayresort.com"
                                     style={{
@@ -214,43 +328,70 @@ const Contact = () => {
                                         textDecoration: "none"
                                     }}
                                 >
+
                                     info@azurebayresort.com
+
                                 </a>
+
                             </p>
+
                         </div>
+
                     </div>
+
+                    {/* ADDRESS */}
 
                     <div
                         className="info-box"
                         data-aos="fade-right"
                         data-aos-delay="500"
                     >
+
                         <FaMapMarkerAlt className="icon" />
 
                         <div>
+
                             <h4>Address</h4>
 
                             <p>
+
                                 Azure Bay Beach Road
+
                                 <br />
+
                                 Goa, India
+
                             </p>
+
                         </div>
+
                     </div>
+
+                    {/* RECEPTION */}
 
                     <div
                         className="info-box"
                         data-aos="fade-right"
                         data-aos-delay="600"
                     >
+
                         <FaClock className="icon" />
 
                         <div>
+
                             <h4>Reception</h4>
+
                             <p>Open 24 Hours</p>
+
                         </div>
+
                     </div>
+
                 </div>
+
+                {/* ===================================
+                    CONTACT FORM
+                =================================== */}
 
                 <form
                     className="contact-form"
@@ -258,6 +399,9 @@ const Contact = () => {
                     data-aos="fade-left"
                     data-aos-delay="300"
                 >
+
+                    {/* FULL NAME */}
+
                     <input
                         type="text"
                         name="name"
@@ -268,6 +412,8 @@ const Contact = () => {
                         maxLength={100}
                         required
                     />
+
+                    {/* EMAIL ADDRESS */}
 
                     <input
                         type="email"
@@ -280,16 +426,24 @@ const Contact = () => {
                         required
                     />
 
-                    <input
-                        type="tel"
+                    {/* INTERNATIONAL PHONE NUMBER */}
+
+                    <PhoneInput
+                        className="contact-international-phone"
+                        defaultCountry="IN"
+                        international
+                        countryCallingCodeEditable={false}
                         name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
+                        value={formData.phone || undefined}
+                        onChange={handlePhoneChange}
                         placeholder="Phone Number"
+                        aria-label="Phone Number"
                         autoComplete="tel"
-                        maxLength={25}
+                        disabled={isSubmitting}
                         required
                     />
+
+                    {/* SUBJECT */}
 
                     <input
                         type="text"
@@ -301,6 +455,8 @@ const Contact = () => {
                         required
                     />
 
+                    {/* MESSAGE */}
+
                     <textarea
                         rows="6"
                         name="message"
@@ -311,16 +467,27 @@ const Contact = () => {
                         required
                     ></textarea>
 
+                    {/* SEND MESSAGE BUTTON */}
+
                     <button
                         type="submit"
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? "Sending..." : "Send Message"}
+
+                        {isSubmitting
+                            ? "Sending..."
+                            : "Send Message"}
+
                     </button>
+
                 </form>
+
             </div>
+
         </section>
+
     );
+
 };
 
 export default Contact;

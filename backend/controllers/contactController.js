@@ -1,70 +1,247 @@
 const Contact = require("../models/Contact");
 const nodemailer = require("nodemailer");
 
+const {
+  parsePhoneNumberFromString,
+} = require("libphonenumber-js/max");
+
+// ================================
+// Validate International Phone
+// ================================
+
+const validatePhoneNumber = (phone) => {
+  if (
+    typeof phone !== "string" ||
+    !phone.trim()
+  ) {
+    return null;
+  }
+
+  const phoneNumber = phone.trim();
+
+  if (!phoneNumber.startsWith("+")) {
+    return null;
+  }
+
+  const parsedPhone = parsePhoneNumberFromString(
+    phoneNumber,
+    {
+      extract: false,
+    }
+  );
+
+  if (
+    !parsedPhone ||
+    !parsedPhone.isValid() ||
+    parsedPhone.ext
+  ) {
+    return null;
+  }
+
+  // Return standard international E.164 format
+
+  return parsedPhone.number;
+};
+
+// ================================
+// Escape HTML for Email Security
+// ================================
+
+const escapeHtml = (value) => {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+};
+
 // ================================
 // Send Contact Message
 // ================================
+
 const sendMessage = async (req, res) => {
   try {
 
-    const { name, email, phone, subject, message } = req.body;
-
-    // Save to MongoDB
-    const newContact = new Contact({
+    const {
       name,
       email,
       phone,
       subject,
       message,
+    } = req.body;
+
+    // ================================
+    // Validate Required Fields
+    // ================================
+
+    const requiredFields = [
+      name,
+      email,
+      phone,
+      subject,
+      message,
+    ];
+
+    if (
+      requiredFields.some(
+        (field) =>
+          typeof field !== "string" ||
+          !field.trim()
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please fill all required fields",
+      });
+    }
+
+    // ================================
+    // Validate Email Address
+    // ================================
+
+    const emailPattern =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address",
+      });
+    }
+
+    // ================================
+    // Validate International Phone
+    // ================================
+
+    const normalizedPhone =
+      validatePhoneNumber(phone);
+
+    if (!normalizedPhone) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Please enter a valid international phone number",
+      });
+    }
+
+    // ================================
+    // Save to MongoDB
+    // ================================
+
+    const newContact = new Contact({
+      name: name.trim(),
+      email: email.trim(),
+      phone: normalizedPhone,
+      subject: subject.trim(),
+      message: message.trim(),
     });
 
     await newContact.save();
 
-    // Send Email
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    // ================================
+    // Send Email Notification
+    // ================================
 
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: process.env.EMAIL_USER,
-      subject: `Azure Bay Resort Contact - ${subject}`,
-      html: `
-        <h2>New Contact Form Submission</h2>
-        <hr>
+    let emailsSent = false;
 
-        <p><strong>Name:</strong> ${name}</p>
+    try {
 
-        <p><strong>Email:</strong> ${email}</p>
+      const transporter =
+        nodemailer.createTransport({
+          service: "gmail",
 
-        <p><strong>Phone:</strong> ${phone}</p>
+          auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS,
+          },
+        });
 
-        <p><strong>Subject:</strong> ${subject}</p>
+      const mailOptions = {
+        from: process.env.EMAIL_USER,
 
-        <p><strong>Message:</strong></p>
+        to: process.env.EMAIL_USER,
 
-        <p>${message}</p>
+        subject: `Azure Bay Resort Contact - ${subject.trim().replace(/[\r\n]+/g, " ")}`,
 
-        <hr>
+        html: `
+          <h2>New Contact Form Submission</h2>
 
-        <p><strong>Saved in MongoDB Successfully ✅</strong></p>
-      `,
-    };
+          <hr>
 
-    await transporter.sendMail(mailOptions);
+          <p>
+            <strong>Name:</strong>
+            ${escapeHtml(newContact.name)}
+          </p>
+
+          <p>
+            <strong>Email:</strong>
+            ${escapeHtml(newContact.email)}
+          </p>
+
+          <p>
+            <strong>Phone:</strong>
+            ${escapeHtml(normalizedPhone)}
+          </p>
+
+          <p>
+            <strong>Subject:</strong>
+            ${escapeHtml(newContact.subject)}
+          </p>
+
+          <p>
+            <strong>Message:</strong>
+          </p>
+
+          <p>
+            ${escapeHtml(newContact.message).replace(/\n/g, "<br>")}
+          </p>
+
+          <hr>
+
+          <p>
+            <strong>
+              Saved in MongoDB Successfully ✅
+            </strong>
+          </p>
+        `,
+      };
+
+      await transporter.sendMail(mailOptions);
+
+      emailsSent = true;
+
+    } catch (emailError) {
+
+      console.error(
+        "Contact email notification failed:",
+        emailError
+      );
+
+    }
+
+    // ================================
+    // Return Success Response
+    // ================================
 
     res.status(200).json({
       success: true,
+
       message: "Message sent successfully!",
+
+      emailsSent,
     });
 
   } catch (error) {
 
     console.error(error);
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid contact details",
+      });
+    }
 
     res.status(500).json({
       success: false,
@@ -77,6 +254,7 @@ const sendMessage = async (req, res) => {
 // ================================
 // Get All Contact Messages
 // ================================
+
 const getAllContacts = async (req, res) => {
   try {
 
@@ -104,6 +282,7 @@ const getAllContacts = async (req, res) => {
 // ================================
 // Delete Contact Message
 // ================================
+
 const deleteContact = async (req, res) => {
   try {
 
@@ -127,6 +306,10 @@ const deleteContact = async (req, res) => {
 
   }
 };
+
+// ================================
+// Export Controllers
+// ================================
 
 module.exports = {
   sendMessage,
