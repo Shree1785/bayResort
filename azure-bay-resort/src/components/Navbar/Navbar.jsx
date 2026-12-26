@@ -1,12 +1,14 @@
+
 import "./Navbar.css";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const Navbar = ({ openBooking }) => {
 
     const [activeSection, setActiveSection] = useState("home");
 
     const location = useLocation();
+    const navigate = useNavigate();
 
     const isHomePage = location.pathname === "/";
     const isAboutPage = location.pathname === "/about";
@@ -79,6 +81,17 @@ const Navbar = ({ openBooking }) => {
         } else {
             window.location.href = "/#rooms";
         }
+
+    };
+
+
+    // ===============================
+    // ADMIN LOGIN
+    // ===============================
+
+    const handleAdminLogin = () => {
+
+        navigate("/admin/login");
 
     };
 
@@ -221,6 +234,17 @@ const Navbar = ({ openBooking }) => {
 
                 <button onClick={handleBookNow}>
                     BOOK NOW
+                </button>
+
+
+                {/* ADMIN LOGIN BUTTON */}
+
+                <button
+                    type="button"
+                    className="admin-login-btn"
+                    onClick={handleAdminLogin}
+                >
+                    LOGIN AS ADMIN
                 </button>
 
             </div>
