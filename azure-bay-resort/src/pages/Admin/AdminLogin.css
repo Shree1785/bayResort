@@ -1,0 +1,201 @@
+/* ===================================
+      ADMIN TOAST NOTIFICATIONS
+=================================== */
+
+.swal2-popup.admin-toast-popup {
+
+    background: #081C3A !important;
+
+    border: 1px solid rgba(212, 175, 55, 0.45);
+
+    border-left: 4px solid #D4AF37;
+
+    border-radius: 14px;
+
+    padding: 18px 20px !important;
+
+    width: 390px !important;
+
+    max-width: calc(100vw - 30px);
+
+    box-shadow: 0 12px 35px rgba(8, 28, 58, 0.35);
+
+    font-family: "Poppins", sans-serif;
+
+}
+
+/* ===================================
+            TOAST TITLE
+=================================== */
+
+.admin-toast-title {
+
+    color: #D4AF37 !important;
+
+    font-size: 17px !important;
+
+    font-weight: 600 !important;
+
+    text-align: left !important;
+
+    letter-spacing: 0.3px;
+
+}
+
+/* ===================================
+            TOAST MESSAGE
+=================================== */
+
+.admin-toast-message {
+
+    color: #F1F1F1 !important;
+
+    font-size: 13px !important;
+
+    font-weight: 400;
+
+    line-height: 1.6;
+
+    text-align: left !important;
+
+}
+
+/* ===================================
+            PROGRESS BAR
+=================================== */
+
+.admin-toast-progress {
+
+    background: linear-gradient(
+        90deg,
+        #D4AF37,
+        #F5D77A
+    ) !important;
+
+    height: 4px !important;
+
+}
+
+/* ===================================
+            CLOSE BUTTON
+=================================== */
+
+.admin-toast-close {
+
+    color: rgba(255, 255, 255, 0.75) !important;
+
+    font-size: 24px !important;
+
+    transition: all 0.3s ease;
+
+}
+
+.admin-toast-close:hover {
+
+    color: #D4AF37 !important;
+
+    transform: scale(1.1);
+
+}
+
+.admin-toast-close:focus {
+
+    box-shadow: none !important;
+
+}
+
+/* ===================================
+            TOAST POSITION
+=================================== */
+
+.swal2-container:has(.admin-toast-popup) {
+
+    z-index: 99999 !important;
+
+    padding: 20px !important;
+
+}
+
+/* ===================================
+            RESPONSIVE
+=================================== */
+
+@media (max-width: 600px) {
+
+    .swal2-popup.admin-toast-popup {
+
+        width: 340px !important;
+
+        padding: 14px !important;
+
+    }
+
+    .admin-toast-title {
+
+        font-size: 15px !important;
+
+    }
+
+    .admin-toast-message {
+
+        font-size: 12px !important;
+
+    }
+
+}
+
+/* ===================================
+       TOP CENTER ADMIN TOASTER
+=================================== */
+
+.swal2-container:has(.admin-toast-popup) {
+
+    position: fixed !important;
+
+    top: 20px !important;
+
+    left: 50% !important;
+
+    right: auto !important;
+
+    bottom: auto !important;
+
+    transform: translateX(-50%) !important;
+
+    width: 390px !important;
+
+    max-width: calc(100vw - 30px) !important;
+
+    height: auto !important;
+
+    padding: 0 !important;
+
+    margin: 0 !important;
+
+    display: block !important;
+
+    overflow: visible !important;
+
+    z-index: 99999 !important;
+
+}
+
+.swal2-popup.admin-toast-popup {
+
+    position: relative !important;
+
+    width: 100% !important;
+
+    max-width: 100% !important;
+
+    margin: 0 !important;
+
+    box-sizing: border-box !important;
+
+}
+
+.admin-toast-popup .swal2-icon {
+
+    flex-shrink: 0;
+
+}

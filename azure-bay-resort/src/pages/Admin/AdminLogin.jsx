@@ -1,6 +1,35 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
+import "./AdminLogin.css";
+
+// =================================
+// ADMIN TOASTER
+// =================================
+
+const AdminToast = Swal.mixin({
+  toast: true,
+  position: "top",
+  showConfirmButton: false,
+  showCloseButton: true,
+  timer: 3000,
+  timerProgressBar: true,
+  background: "#081C3A",
+  color: "#ffffff",
+
+  customClass: {
+    popup: "admin-toast-popup",
+    title: "admin-toast-title",
+    htmlContainer: "admin-toast-message",
+    timerProgressBar: "admin-toast-progress",
+    closeButton: "admin-toast-close",
+  },
+});
+
+// =================================
+// ADMIN LOGIN
+// =================================
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -22,6 +51,8 @@ const AdminLogin = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     try {
       setLoading(true);
 
@@ -31,29 +62,47 @@ const AdminLogin = () => {
       );
 
       // Save JWT token
+
       localStorage.setItem(
         "adminToken",
         res.data.token
       );
 
       // Save admin information
+
       localStorage.setItem(
         "adminInfo",
         JSON.stringify(res.data.admin)
       );
 
-      alert("Login Successful!");
+      // Success toaster
 
-      // Go to Admin Dashboard
+      await AdminToast.fire({
+        icon: "success",
+        iconColor: "#D4AF37",
+        title: "Welcome Back, Admin!",
+        text: "Login Successful!",
+      });
+
+      // Redirect to Admin Dashboard
+
       navigate("/admin/dashboard");
 
     } catch (error) {
+
       console.error("Admin Login Error:", error);
 
-      alert(
-        error.response?.data?.message ||
-          "Login Failed"
-      );
+      // Display original backend error
+
+      await AdminToast.fire({
+        icon: "error",
+        iconColor: "#F87171",
+        title: "Login Failed",
+        text:
+          error.response?.data?.message ||
+          "Login Failed",
+      });
+
     } finally {
       setLoading(false);
     }
@@ -63,7 +112,7 @@ const AdminLogin = () => {
     <div
       style={{
         width: "400px",
-        margin: "80px auto",
+        margin: "160px auto 80px",
         padding: "30px",
         border: "1px solid #ddd",
         borderRadius: "10px",
@@ -103,7 +152,6 @@ const AdminLogin = () => {
           }}
         />
 
-
         {/* Password */}
 
         <input
@@ -122,7 +170,6 @@ const AdminLogin = () => {
             borderRadius: "6px",
           }}
         />
-
 
         {/* Login Button */}
 
