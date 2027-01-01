@@ -279,15 +279,23 @@ const BookingModal = ({
   }, [isOpen]);
 
   // =========================
-  // CLOSE CALENDAR
-  // =========================
+// OPEN CALENDAR
+// =========================
 
-  const closeCalendar = () => {
-    setIsCalendarOpen(false);
+const handleCalendarOpen = () => {
+  setIsTimeMenuOpen(false);
+  setIsCalendarOpen(true);
+};
 
-    reservationCalendarRef.current?.setOpen(false);
-  };
+// =========================
+// CLOSE CALENDAR
+// =========================
 
+const closeCalendar = () => {
+  setIsCalendarOpen(false);
+
+  reservationCalendarRef.current?.setOpen(false);
+};
   // =========================
   // CLOSE MODAL
   // =========================
@@ -539,43 +547,34 @@ const BookingModal = ({
     return selectedDateTime <= new Date();
   };
 
-  // =========================
-  // GROUPED DINING TIMINGS
-  // =========================
+ // =========================
+// GROUPED DINING TIMINGS
+// =========================
 
-  const availableTimeOptions =
-    timeOptions.map((group) => ({
-      ...group,
+const availableTimeOptions = timeOptions
+  .map((group) => ({
+    ...group,
 
-      options: group.options.map((option) => {
-        const alreadyBooked =
-          bookedTimes.includes(option.value);
+    options: group.options.filter((option) => {
 
-        const pastTime =
-          isPastTime(option.value);
+      const alreadyBooked =
+        bookedTimes.includes(option.value);
 
-        return {
-          ...option,
+      const pastTime =
+        isPastTime(option.value);
 
-          alreadyBooked,
+      return (
+        !alreadyBooked &&
+        !pastTime &&
+        !isLoadingSlots &&
+        !slotsError &&
+        loadedDate === booking.reservationDate
+      );
 
-          isDisabled:
-            alreadyBooked ||
-            pastTime ||
-            isLoadingSlots ||
-            Boolean(slotsError) ||
-            loadedDate !==
-              booking.reservationDate,
+    }),
 
-          label: alreadyBooked
-            ? `${option.label} - Already Booked`
-            : pastTime
-              ? `${option.label} - Unavailable`
-              : option.label,
-        };
-      }),
-    }));
-
+  }))
+  .filter((group) => group.options.length > 0);
   // =========================
   // HANDLE SUBMIT
   // =========================
