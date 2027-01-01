@@ -5,11 +5,15 @@ const router = express.Router();
 const {
   registerAdmin,
   loginAdmin,
-  getDashboardStats,
   getRecentBookings,
 } = require("../controllers/adminController");
 
+const {
+  getDashboardStats,
+} = require("../controllers/dashboardController");
+
 const protect = require("../middleware/authMiddleware");
+
 
 // =====================================================
 // PUBLIC ADMIN ROUTES

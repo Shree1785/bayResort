@@ -1,4 +1,3 @@
-
 const Room = require("../models/Room");
 const Booking = require("../models/Booking");
 
@@ -79,7 +78,7 @@ const getAllRooms = async (req, res) => {
 
 
 // =====================================================
-// GET AVAILABLE ROOMS
+// GET AVAILABLE ROOM CATEGORIES
 // =====================================================
 
 const getAvailableRooms = async (req, res) => {
@@ -126,7 +125,10 @@ const checkAvailability = async (req, res) => {
 
     const totalGuests = adultCount + childCount;
 
-    // Validate guest and room counts
+
+    // =================================================
+    // VALIDATE GUEST AND ROOM COUNTS
+    // =================================================
 
     if (
       !Number.isInteger(adultCount) ||
@@ -146,7 +148,10 @@ const checkAvailability = async (req, res) => {
       });
     }
 
-    // Validate dates
+
+    // =================================================
+    // VALIDATE DATES
+    // =================================================
 
     const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -176,6 +181,11 @@ const checkAvailability = async (req, res) => {
       });
     }
 
+
+    // =================================================
+    // CURRENT DATE IN INDIAN TIMEZONE
+    // =================================================
+
     const today = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Kolkata",
       year: "numeric",
@@ -190,12 +200,34 @@ const checkAvailability = async (req, res) => {
       });
     }
 
+
+    // =================================================
+    // CALCULATE TOTAL NIGHTS
+    // =================================================
+
     const dayMs = 24 * 60 * 60 * 1000;
 
     const totalNights =
       (endDate - startDate) / dayMs;
 
-    // Fetch available room categories
+
+    // =================================================
+    // ACTIVE BOOKING STATUSES
+    // =================================================
+
+    // Pending bookings also reserve room inventory.
+    // Admin confirmation is not required to block a room.
+
+    const activeBookingStatuses = [
+      "Pending",
+      "Confirmed",
+      "Checked In",
+    ];
+
+
+    // =================================================
+    // FETCH AVAILABLE ROOM CATEGORIES
+    // =================================================
 
     const availableCategories = await Room.find({
       status: "Available",
@@ -205,7 +237,22 @@ const checkAvailability = async (req, res) => {
 
     const results = [];
 
+
+    // =================================================
+    // CHECK EACH ROOM CATEGORY
+    // =================================================
+
     for (const room of availableCategories) {
+
+      const totalRooms = room.totalRooms ?? 1;
+
+
+      // Skip categories with insufficient total rooms
+
+      if (totalRooms < roomCount) {
+        continue;
+      }
+
 
       // Check guest capacity
 
@@ -213,24 +260,38 @@ const checkAvailability = async (req, res) => {
         continue;
       }
 
-      // Find overlapping active bookings
+
+      // ===============================================
+      // FIND OVERLAPPING ACTIVE ROOM BOOKINGS
+      // ===============================================
 
       const existingBookings = await Booking.find({
+
+        // Exclude dining reservations
+
+        roomType: {
+          $ne: "Dining Reservation",
+        },
+
+        // Match current and older room bookings
+
         $or: [
-          { roomId: room._id },
+          {
+            roomId: room._id,
+          },
           {
             roomId: null,
             roomType: room.roomName,
           },
         ],
 
+        // Include Pending bookings
+
         bookingStatus: {
-          $in: [
-            "Pending",
-            "Confirmed",
-            "Checked In",
-          ],
+          $in: activeBookingStatuses,
         },
+
+        // Check overlapping dates
 
         checkIn: {
           $lt: endDate,
@@ -239,13 +300,18 @@ const checkAvailability = async (req, res) => {
         checkOut: {
           $gt: startDate,
         },
+
       });
 
-      // Calculate peak occupied rooms during the stay
+
+      // ===============================================
+      // CALCULATE OCCUPIED ROOMS
+      // ===============================================
 
       const events = [];
 
       for (const booking of existingBookings) {
+
         const quantity = booking.rooms || 1;
 
         const start = Math.max(
@@ -267,40 +333,75 @@ const checkAvailability = async (req, res) => {
           time: end,
           change: -quantity,
         });
+
       }
+
+
+      // Sort booking events
 
       events.sort(
         (a, b) =>
           a.time - b.time || a.change - b.change
       );
 
+
       let occupied = 0;
       let peakOccupied = 0;
 
+
       for (const event of events) {
+
         occupied += event.change;
 
         peakOccupied = Math.max(
           peakOccupied,
           occupied
         );
+
       }
 
-      const totalRooms = room.totalRooms ?? 1;
+
+      // ===============================================
+      // CALCULATE REMAINING AVAILABLE ROOMS
+      // ===============================================
 
       const availableRooms = Math.max(
         0,
         totalRooms - peakOccupied
       );
 
-      // Check requested room quantity
+
+      // ===============================================
+      // HIDE UNAVAILABLE ROOM CARDS
+      // ===============================================
+
+      // If all room units are already reserved,
+      // do not include this room in the response.
+
+      if (availableRooms === 0) {
+        continue;
+      }
+
+
+      // If available units are less than requested,
+      // do not display this room category.
 
       if (availableRooms < roomCount) {
         continue;
       }
 
+
+      // ===============================================
+      // CALCULATE TOTAL BOOKING AMOUNT
+      // ===============================================
+
       const totalAmount =
         room.price * roomCount * totalNights;
+
+
+      // ===============================================
+      // RETURN ONLY AVAILABLE ROOM CATEGORIES
+      // ===============================================
 
       results.push({
         ...room.toObject(),
@@ -312,7 +413,13 @@ const checkAvailability = async (req, res) => {
         pricePerNight: room.price,
         totalAmount,
       });
+
     }
+
+
+    // =================================================
+    // SEND AVAILABILITY RESPONSE
+    // =================================================
 
     res.status(200).json({
       success: true,
@@ -336,12 +443,17 @@ const checkAvailability = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
+
+    console.error(
+      "Room availability error:",
+      error
+    );
 
     res.status(500).json({
       success: false,
       message: "Failed to check room availability",
     });
+
   }
 };
 

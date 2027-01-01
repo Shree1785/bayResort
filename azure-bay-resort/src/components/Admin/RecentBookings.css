@@ -63,6 +63,83 @@
 }
 
 /* ===================================
+   Booking Tabs
+=================================== */
+
+.recent-booking-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.recent-tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 22px;
+  background: #f5f7fb;
+  color: #081c3a;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.recent-tab-btn svg {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.recent-tab-btn:hover {
+  background: #fff9e8;
+  border-color: #d4af37;
+  transform: translateY(-2px);
+}
+
+/* Active Tab */
+
+.recent-tab-btn.active {
+  background: #d4af37;
+  color: #081c3a;
+  border-color: #d4af37;
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.25);
+}
+
+.recent-tab-btn:focus-visible {
+  outline: 2px solid #081c3a;
+  outline-offset: 3px;
+}
+
+/* Booking Count */
+
+.recent-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 7px;
+  border-radius: 20px;
+  background: #e5e9f0;
+  color: #081c3a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.recent-tab-btn.active .recent-tab-count {
+  background: #081c3a;
+  color: #ffffff;
+}
+
+/* ===================================
    Table
 =================================== */
 
@@ -214,6 +291,29 @@
   }
 
   .view-all-btn {
+    width: 100%;
+  }
+
+  .recent-booking-tabs {
+    gap: 10px;
+  }
+
+  .recent-tab-btn {
+    flex: 1;
+    padding: 12px 15px;
+    font-size: 13px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .recent-booking-tabs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recent-tab-btn {
     width: 100%;
   }
 

@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 
+import { FaBed, FaUtensils } from "react-icons/fa";
+
 import { formatPhoneNumberIntl } from "react-phone-number-input";
+
 
 // ===============================
 // BOOKINGS TABLE
@@ -13,12 +16,29 @@ const BookingsTable = () => {
 
   const [bookings, setBookings] = useState([]);
 
-  const [updatingId, setUpdatingId] =
-    useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState("");
+
+  const [updatingId, setUpdatingId] = useState(null);
+
+  const [activeTab, setActiveTab] = useState(() => {
+
+    const params = new URLSearchParams(
+      window.location.search
+    );
+
+    return params.get("tab") === "dining"
+      ? "dining"
+      : "room";
+
+  });
+
 
   useEffect(() => {
     fetchBookings();
   }, []);
+
 
   // ===============================
   // GET ADMIN TOKEN
@@ -27,6 +47,7 @@ const BookingsTable = () => {
   const getToken = () => {
     return localStorage.getItem("adminToken");
   };
+
 
   // ===============================
   // FETCH ALL BOOKINGS
@@ -49,6 +70,8 @@ const BookingsTable = () => {
 
       setBookings(res.data.bookings || []);
 
+      setError("");
+
     } catch (error) {
 
       console.error(
@@ -56,9 +79,16 @@ const BookingsTable = () => {
         error
       );
 
+      setError("Unable to load bookings.");
+
+    } finally {
+
+      setLoading(false);
+
     }
 
   };
+
 
   // ===============================
   // UPDATE BOOKING STATUS
@@ -123,6 +153,7 @@ const BookingsTable = () => {
 
   };
 
+
   // ===============================
   // DELETE BOOKING
   // ===============================
@@ -163,6 +194,7 @@ const BookingsTable = () => {
 
   };
 
+
   // ===============================
   // STATUS CLASS
   // ===============================
@@ -177,6 +209,7 @@ const BookingsTable = () => {
 
   };
 
+
   // ===============================
   // CHECK DINING RESERVATION
   // ===============================
@@ -186,6 +219,46 @@ const BookingsTable = () => {
     return booking.roomType === "Dining Reservation";
 
   };
+
+
+  // ===============================
+  // SEPARATE BOOKINGS
+  // ===============================
+
+  const roomBookings = bookings.filter(
+    (booking) => !isDiningBooking(booking)
+  );
+
+  const diningBookings = bookings.filter(
+    (booking) => isDiningBooking(booking)
+  );
+
+  const filteredBookings =
+    activeTab === "room"
+      ? roomBookings
+      : diningBookings;
+
+
+  // ===============================
+  // SWITCH BOOKING TAB
+  // ===============================
+
+  const handleTabChange = (tab) => {
+
+    setActiveTab(tab);
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.set("tab", tab);
+
+    window.history.replaceState(
+      window.history.state,
+      "",
+      url
+    );
+
+  };
+
 
   // ===============================
   // FORMAT PHONE NUMBER
@@ -198,8 +271,6 @@ const BookingsTable = () => {
     const phoneNumber = String(phone).trim();
 
     if (!phoneNumber) return "Not recorded";
-
-    // Format international phone numbers
 
     if (phoneNumber.startsWith("+")) {
 
@@ -218,11 +289,10 @@ const BookingsTable = () => {
 
     }
 
-    // Preserve older phone numbers
-
     return phoneNumber;
 
   };
+
 
   // ===============================
   // FORMAT DATE
@@ -249,6 +319,7 @@ const BookingsTable = () => {
     );
 
   };
+
 
   // ===============================
   // FORMAT RESERVATION TIME
@@ -283,6 +354,7 @@ const BookingsTable = () => {
 
   };
 
+
   return (
 
     <div className="booking-table-container">
@@ -308,19 +380,94 @@ const BookingsTable = () => {
         </div>
 
         <div className="booking-count">
-          {bookings.length} Bookings
+          {bookings.length} Total Bookings
         </div>
 
       </div>
 
+
       {/* ===============================
-          EMPTY STATE
+          BOOKING TABS
       =============================== */}
 
-      {bookings.length === 0 ? (
+      <div className="all-booking-tabs">
+
+        <button
+
+          type="button"
+
+          aria-pressed={activeTab === "room"}
+
+          className={`all-booking-tab-btn ${
+            activeTab === "room" ? "active" : ""
+          }`}
+
+          onClick={() => handleTabChange("room")}
+
+        >
+
+          <FaBed />
+
+          <span>Room Bookings</span>
+
+          <span className="all-booking-tab-count">
+            {roomBookings.length}
+          </span>
+
+        </button>
+
+
+        <button
+
+          type="button"
+
+          aria-pressed={activeTab === "dining"}
+
+          className={`all-booking-tab-btn ${
+            activeTab === "dining" ? "active" : ""
+          }`}
+
+          onClick={() => handleTabChange("dining")}
+
+        >
+
+          <FaUtensils />
+
+          <span>Dining Reservations</span>
+
+          <span className="all-booking-tab-count">
+            {diningBookings.length}
+          </span>
+
+        </button>
+
+      </div>
+
+
+      {/* ===============================
+          LOADING / ERROR / EMPTY STATE
+      =============================== */}
+
+      {loading ? (
 
         <div className="no-bookings">
-          No bookings found.
+          Loading bookings...
+        </div>
+
+      ) : error ? (
+
+        <div className="no-bookings">
+          {error}
+        </div>
+
+      ) : filteredBookings.length === 0 ? (
+
+        <div className="no-bookings">
+
+          {activeTab === "room"
+            ? "No room bookings found."
+            : "No dining reservations found."}
+
         </div>
 
       ) : (
@@ -339,17 +486,35 @@ const BookingsTable = () => {
 
                 <th>Guest</th>
 
-                <th>Booking Type</th>
+                <th>
+                  {activeTab === "room"
+                    ? "Room"
+                    : "Reservation Type"}
+                </th>
 
                 <th>Guests</th>
 
-                <th>Check In</th>
+                {activeTab === "room" ? (
 
-                <th>Check Out</th>
+                  <>
 
-                <th>Dining Date</th>
+                    <th>Check In</th>
 
-                <th>Dining Time</th>
+                    <th>Check Out</th>
+
+                  </>
+
+                ) : (
+
+                  <>
+
+                    <th>Dining Date</th>
+
+                    <th>Dining Time</th>
+
+                  </>
+
+                )}
 
                 <th>Status</th>
 
@@ -361,134 +526,141 @@ const BookingsTable = () => {
 
             </thead>
 
+
             {/* ===============================
                 TABLE BODY
             =============================== */}
 
             <tbody>
 
-              {bookings.map((booking) => {
+              {filteredBookings.map((booking) => (
 
-                const isDining =
-                  isDiningBooking(booking);
+                <tr key={booking._id}>
 
-                return (
+                  {/* GUEST */}
 
-                  <tr key={booking._id}>
+                  <td>
 
-                    {/* GUEST */}
+                    <div className="guest-cell">
 
-                    <td>
+                      <div className="guest-avatar">
 
-                      <div className="guest-cell">
-
-                        <div className="guest-avatar">
-
-                          {booking.name
-                            ? booking.name
-                                .charAt(0)
-                                .toUpperCase()
-                            : "G"}
-
-                        </div>
-
-                        <div className="guest-info">
-
-                          {/* GUEST NAME */}
-
-                          <strong>
-                            {booking.name}
-                          </strong>
-
-                          {/* GUEST EMAIL */}
-
-                          <small>
-                            {booking.email}
-                          </small>
-
-                          {/* GUEST PHONE NUMBER */}
-
-                          <small className="guest-phone">
-
-                            <span
-                              className="guest-phone-icon"
-                              aria-hidden="true"
-                            >
-                              ☎
-                            </span>
-
-                            {formatPhone(booking.phone)}
-
-                          </small>
-
-                        </div>
+                        {booking.name
+                          ? booking.name
+                              .charAt(0)
+                              .toUpperCase()
+                          : "G"}
 
                       </div>
 
-                    </td>
+                      <div className="guest-info">
 
-                    {/* BOOKING TYPE */}
+                        {/* GUEST NAME */}
 
-                    <td>
+                        <strong>
+                          {booking.name}
+                        </strong>
 
-                      <strong className="room-text">
 
-                        {booking.roomType}
+                        {/* GUEST EMAIL */}
 
-                      </strong>
+                        <small>
+                          {booking.email}
+                        </small>
 
-                    </td>
 
-                    {/* GUESTS */}
+                        {/* GUEST PHONE NUMBER */}
 
-                    <td>
+                        <small className="guest-phone">
 
-                      {booking.guests}
+                          <span
+                            className="guest-phone-icon"
+                            aria-hidden="true"
+                          >
+                            ☎
+                          </span>
 
-                    </td>
+                          {formatPhone(booking.phone)}
 
-                    {/* ROOM CHECK IN */}
+                        </small>
 
-                    <td>
+                      </div>
 
-                      {isDining
-                        ? "—"
-                        : formatDate(
-                            booking.checkIn
-                          )}
+                    </div>
 
-                    </td>
+                  </td>
 
-                    {/* ROOM CHECK OUT */}
 
-                    <td>
+                  {/* BOOKING TYPE */}
 
-                      {isDining
-                        ? "—"
-                        : formatDate(
-                            booking.checkOut
-                          )}
+                  <td>
 
-                    </td>
+                    <strong className="room-text">
 
-                    {/* DINING RESERVATION DATE */}
+                      {booking.roomType}
 
-                    <td>
+                    </strong>
 
-                      {isDining
-                        ? formatDate(
-                            booking.reservationDate ||
-                            booking.checkIn
-                          )
-                        : "—"}
+                  </td>
 
-                    </td>
 
-                    {/* DINING RESERVATION TIME */}
+                  {/* GUESTS */}
 
-                    <td>
+                  <td>
 
-                      {isDining ? (
+                    {booking.guests}
+
+                  </td>
+
+
+                  {/* ROOM OR DINING DETAILS */}
+
+                  {activeTab === "room" ? (
+
+                    <>
+
+                      {/* ROOM CHECK IN */}
+
+                      <td>
+
+                        {formatDate(
+                          booking.checkIn
+                        )}
+
+                      </td>
+
+
+                      {/* ROOM CHECK OUT */}
+
+                      <td>
+
+                        {formatDate(
+                          booking.checkOut
+                        )}
+
+                      </td>
+
+                    </>
+
+                  ) : (
+
+                    <>
+
+                      {/* DINING DATE */}
+
+                      <td>
+
+                        {formatDate(
+                          booking.reservationDate ||
+                          booking.checkIn
+                        )}
+
+                      </td>
+
+
+                      {/* DINING TIME */}
+
+                      <td>
 
                         <strong className="room-text">
 
@@ -498,108 +670,107 @@ const BookingsTable = () => {
 
                         </strong>
 
-                      ) : (
+                      </td>
 
-                        "—"
+                    </>
 
-                      )}
+                  )}
 
-                    </td>
 
-                    {/* BOOKING STATUS */}
+                  {/* BOOKING STATUS */}
 
-                    <td>
+                  <td>
 
-                      <span
-                        className={`status ${getStatusClass(
-                          booking.bookingStatus
-                        )}`}
-                      >
+                    <span
+                      className={`status ${getStatusClass(
+                        booking.bookingStatus
+                      )}`}
+                    >
 
-                        {booking.bookingStatus ||
-                          "Pending"}
+                      {booking.bookingStatus ||
+                        "Pending"}
 
-                      </span>
+                    </span>
 
-                    </td>
+                  </td>
 
-                    {/* UPDATE STATUS */}
 
-                    <td>
+                  {/* UPDATE STATUS */}
 
-                      <select
+                  <td>
 
-                        className="status-select"
+                    <select
 
-                        value={
-                          booking.bookingStatus ||
-                          "Pending"
-                        }
+                      className="status-select"
 
-                        disabled={
-                          updatingId === booking._id
-                        }
+                      value={
+                        booking.bookingStatus ||
+                        "Pending"
+                      }
 
-                        onChange={(e) =>
-                          updateStatus(
-                            booking._id,
-                            e.target.value
-                          )
-                        }
+                      disabled={
+                        updatingId === booking._id
+                      }
 
-                      >
+                      onChange={(e) =>
+                        updateStatus(
+                          booking._id,
+                          e.target.value
+                        )
+                      }
 
-                        <option value="Pending">
-                          Pending
-                        </option>
+                    >
 
-                        <option value="Confirmed">
-                          Confirmed
-                        </option>
+                      <option value="Pending">
+                        Pending
+                      </option>
 
-                        <option value="Checked In">
-                          Checked In
-                        </option>
+                      <option value="Confirmed">
+                        Confirmed
+                      </option>
 
-                        <option value="Checked Out">
-                          Checked Out
-                        </option>
+                      <option value="Checked In">
+                        Checked In
+                      </option>
 
-                        <option value="Cancelled">
-                          Cancelled
-                        </option>
+                      <option value="Checked Out">
+                        Checked Out
+                      </option>
 
-                      </select>
+                      <option value="Cancelled">
+                        Cancelled
+                      </option>
 
-                    </td>
+                    </select>
 
-                    {/* DELETE BOOKING */}
+                  </td>
 
-                    <td>
 
-                      <button
+                  {/* DELETE BOOKING */}
 
-                        className="delete-btn"
+                  <td>
 
-                        onClick={() =>
-                          deleteBooking(
-                            booking._id
-                          )
-                        }
+                    <button
 
-                      >
+                      className="delete-btn"
 
-                        Delete
+                      onClick={() =>
+                        deleteBooking(
+                          booking._id
+                        )
+                      }
 
-                      </button>
+                    >
 
-                    </td>
+                      Delete
 
-                  </tr>
+                    </button>
 
-                );
+                  </td>
 
-              })}
+                </tr>
+
+              ))}
 
             </tbody>
 
